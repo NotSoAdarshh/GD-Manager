@@ -1,7 +1,12 @@
+import { useRef } from 'react'
+import CaseHistory from './CaseHistory'
+import CaseStatusAction from './CaseStatusAction'
 import { Badge, DueDate } from './CaseDisplay'
 import ToothChart from './ToothChart'
 
-export default function CaseDetail({ entry, detailTitle, backHref }) {
+export default function CaseDetail({ entry, detailTitle, backHref, onAdvance }) {
+  const status = useRef(null)
+  const history = useRef(null)
   return (
     <section className="case-detail">
       <a className="back-link" href={backHref}>{backHref === '#register' ? 'Back to Register' : 'Back to doctor profile'}</a>
@@ -10,8 +15,12 @@ export default function CaseDetail({ entry, detailTitle, backHref }) {
       <dl className="detail-fields">
         <div><dt>Patient name</dt><dd>{entry.patientName}</dd></div>
         <div><dt>Due date</dt><dd><DueDate entry={entry} /></dd></div>
-        <div><dt>Status</dt><dd><Badge>{entry.status}</Badge></dd></div>
+        <div><dt>Status</dt><dd tabIndex={-1} ref={status} role="status"><Badge>{entry.status}</Badge></dd></div>
       </dl>
+      <div className="case-detail-actions">
+        <CaseStatusAction entry={entry} onAdvance={onAdvance} statusRef={status} />
+        <button type="button" onClick={() => history.current.focus()}>View history</button>
+      </div>
       <h2>Work requested</h2>
       {entry.items && (
         <>
@@ -25,14 +34,9 @@ export default function CaseDetail({ entry, detailTitle, backHref }) {
             </li>
           ))}</ul>
           {entry.instructions && <p>{entry.instructions}</p>}
-          {entry.received && (
-            <>
-              <h2>History</h2>
-              <p>Received <span className="metadata">Sample intake</span></p>
-            </>
-          )}
         </>
       )}
+      <CaseHistory entry={entry} sectionRef={history} />
     </section>
   )
 }

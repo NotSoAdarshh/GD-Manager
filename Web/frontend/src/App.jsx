@@ -7,6 +7,7 @@ import DoctorForm from './components/DoctorForm'
 import DoctorProfile from './components/DoctorProfile'
 import Register from './components/Register'
 import { sampleCases } from './sampleCases'
+import { getCaseHistory, nextCaseSteps } from './caseStatus'
 
 const sampleDoctors = [...new Map(sampleCases.map(({ doctor, clinic }) => [
   doctor, { id: doctor, name: doctor, clinic },
@@ -92,11 +93,29 @@ export default function App() {
     const number = `GD-${String(nextNumber).padStart(6, '0')}`
     const doctor = doctors.find(({ id }) => id === draft.doctorId)
     const urgency = draft.due < sampleLabDate ? 'Overdue' : draft.due === sampleLabDate ? 'Due today' : undefined
+    const at = new Date().toISOString()
     setEntries((previous) => [...previous, {
       ...draft, number, doctor: doctor.name, clinic: doctor.clinic, status: 'Received', urgency,
+      history: [{ status: 'Received', actor: 'Sample staff', at }],
     }])
     caseReturn.current = null
     window.location.hash = `case/${number}`
+  }
+
+  function advanceCase(number, expectedStatus) {
+    const step = nextCaseSteps[expectedStatus]
+    if (!step) return
+    const at = new Date().toISOString()
+    setEntries((previous) => previous.map((entry) => {
+      if (entry.number !== number || entry.status !== expectedStatus) return entry
+      const event = { status: step.status, previousStatus: entry.status, actor: 'Sample staff', at }
+      return {
+        ...entry,
+        status: step.status,
+        urgency: step.status === 'Delivered' ? undefined : entry.urgency,
+        history: [event, ...getCaseHistory(entry)],
+      }
+    }))
   }
 
   return (
@@ -121,7 +140,7 @@ export default function App() {
           onCancel={() => { window.location.hash = editingDoctor ? doctorHref(editingDoctor.id) : '#doctors' }}
           backLabel={editingDoctor ? 'Back to doctor profile' : 'Back to Doctors'} />
       )}
-      {selectedCase && <CaseDetail entry={selectedCase} detailTitle={detailTitle} backHref={returnPath} />}
+      {selectedCase && <CaseDetail key={selectedCase.number} entry={selectedCase} detailTitle={detailTitle} backHref={returnPath} onAdvance={advanceCase} />}
     </AppShell>
   )
 }

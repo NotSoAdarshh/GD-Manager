@@ -176,4 +176,15 @@
   .tooth-chart--compact .tooth-quadrant { @apply px-1 py-0.5; }
   .tooth-chart--compact .metadata { @apply m-0; }
   .intake-work-request > .metadata { @apply mb-1; }
+
+  .case-detail-actions, .case-dialog-actions { @apply mb-6 flex flex-wrap items-center gap-3; }
+  .case-dialog-actions { @apply mb-0 justify-end; }
+  .case-status-dialog {
+    @apply fixed inset-0 m-auto h-fit w-[calc(100%-32px)] max-w-[400px] rounded-[10px] border-0 bg-surface p-6 text-ink;
+    @apply backdrop:bg-black/60;
+  }
+  .case-status-dialog p { @apply my-4; }
+  .case-history { @apply mt-6; }
+  .case-history ol { @apply m-0 list-none p-0; }
+  .case-history li { @apply border-0 border-b border-solid border-divider py-3; }
 }
