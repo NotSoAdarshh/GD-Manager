@@ -1,122 +1,127 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useEffect, useRef, useState } from 'react'
+import AppShell from './components/AppShell'
+import CaseDetail from './components/CaseDetail'
+import CaseIntake from './components/CaseIntake'
+import DoctorDirectory from './components/DoctorDirectory'
+import DoctorForm from './components/DoctorForm'
+import DoctorProfile from './components/DoctorProfile'
+import Register from './components/Register'
+import { sampleCases } from './sampleCases'
 
-function App() {
-  const [count, setCount] = useState(0)
+const sampleDoctors = [...new Map(sampleCases.map(({ doctor, clinic }) => [
+  doctor, { id: doctor, name: doctor, clinic },
+])).values()]
+const sampleLabDate = '2026-11-29'
 
-  return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+function doctorHref(id) {
+  return `#doctor/${encodeURIComponent(id)}`
 }
 
-export default App
+export default function App() {
+  const [entries, setEntries] = useState(() => sampleCases.map((entry) => ({ ...entry, doctorId: entry.doctor })))
+  const [doctors, setDoctors] = useState(sampleDoctors)
+  const [route, setRoute] = useState(() => window.location.hash)
+  const caseReturn = useRef(null)
+  const doctorReturn = useRef(null)
+  const detailTitle = useRef(null)
+  const profileTitle = useRef(null)
+  const [path, query] = route.split('?')
+  const params = new URLSearchParams(query)
+  const initialDoctor = doctors.find(({ id, active }) => active !== false && id === params.get('doctor'))
+  const addingInline = path === '#new-case/add-doctor'
+  const isIntake = path === '#new-case' || addingInline
+  const profileDoctor = doctors.find(({ id }) => path === doctorHref(id))
+  const editingDoctor = doctors.find(({ id }) => path === `${doctorHref(id)}/edit`)
+  const addingDoctor = path === '#doctors/new'
+  const caseEntries = entries.map((entry) => {
+    const doctor = doctors.find(({ id }) => id === entry.doctorId)
+    return doctor ? { ...entry, doctor: doctor.name, clinic: doctor.clinic } : entry
+  })
+  const selectedCase = caseEntries.find(({ number }) => path === `#case/${number}`)
+  const referringProfile = selectedCase && doctors.find(({ id }) => id === params.get('fromDoctor'))
+  const returnPath = referringProfile ? doctorHref(referringProfile.id) : '#register'
+  const profile = profileDoctor ?? referringProfile
+  const isDirectory = path === '#doctors'
+  const isRegister = !selectedCase && !isIntake && !profileDoctor && !isDirectory && !addingDoctor && !editingDoctor
+
+  useEffect(() => {
+    function handleNavigation() {
+      setRoute(window.location.hash)
+    }
+    window.addEventListener('hashchange', handleNavigation)
+    return () => window.removeEventListener('hashchange', handleNavigation)
+  }, [])
+
+  useEffect(() => {
+    const target = [caseReturn, doctorReturn].find((ref) => ref.current?.from === path && ref.current.href !== path)
+    if (target) {
+      const { href, scroll } = target.current
+      const link = [...document.querySelectorAll('main a')].find(
+        (candidate) => candidate.hash === href && candidate.getClientRects().length > 0,
+      )
+      if (link) {
+        link.focus({ preventScroll: true })
+        window.scrollTo(0, scroll)
+        target.current = null
+        return
+      }
+    }
+    if (path.startsWith('#case/')) detailTitle.current?.focus()
+    if (path.startsWith('#doctor/')) profileTitle.current?.focus()
+  }, [path])
+
+  function rememberLink(event, ref, from) {
+    if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+      ref.current = { href: event.currentTarget.hash, from, scroll: window.scrollY }
+    }
+  }
+
+  function addDoctor(doctor) {
+    setDoctors((previous) => [...previous, doctor])
+  }
+
+  function saveDirectoryDoctor(doctor) {
+    const saved = doctor.id ? doctor : { ...doctor, id: crypto.randomUUID() }
+    setDoctors((previous) => previous.some(({ id }) => id === saved.id) ?
+      previous.map((entry) => entry.id === saved.id ? saved : entry) : [...previous, saved])
+    window.location.hash = doctorHref(saved.id)
+  }
+
+  function saveCase(draft) {
+    const nextNumber = Math.max(...entries.map(({ number }) => Number(number.slice(3)))) + 1
+    const number = `GD-${String(nextNumber).padStart(6, '0')}`
+    const doctor = doctors.find(({ id }) => id === draft.doctorId)
+    const urgency = draft.due < sampleLabDate ? 'Overdue' : draft.due === sampleLabDate ? 'Due today' : undefined
+    setEntries((previous) => [...previous, {
+      ...draft, number, doctor: doctor.name, clinic: doctor.clinic, status: 'Received', urgency,
+    }])
+    caseReturn.current = null
+    window.location.hash = `case/${number}`
+  }
+
+  return (
+    <AppShell isForm={isIntake || addingDoctor || Boolean(editingDoctor)}
+      section={isDirectory || profile || addingDoctor || editingDoctor ? 'doctors' : 'register'}>
+      <section hidden={!isRegister} aria-label="Case register">
+        <Register entries={caseEntries} onOpen={(event) => rememberLink(event, caseReturn, '#register')} />
+      </section>
+      <section hidden={!isDirectory} aria-label="Doctor directory">
+        <DoctorDirectory doctors={doctors} onOpen={(event) => rememberLink(event, doctorReturn, '#doctors')} />
+      </section>
+      {isIntake && (
+        <CaseIntake addingDoctor={addingInline} doctors={doctors.filter(({ active }) => active !== false)}
+          initialDoctorId={initialDoctor?.id} receivedDefault={sampleLabDate} onAddDoctor={addDoctor} onSave={saveCase} />
+      )}
+      {profile && (
+        <DoctorProfile key={profile.id} doctor={profile} entries={caseEntries} hidden={Boolean(selectedCase)}
+          titleRef={profileTitle} onOpenCase={(event) => rememberLink(event, caseReturn, doctorHref(profile.id))} />
+      )}
+      {(addingDoctor || editingDoctor) && (
+        <DoctorForm key={path} doctors={doctors} doctor={editingDoctor} onSave={saveDirectoryDoctor}
+          onCancel={() => { window.location.hash = editingDoctor ? doctorHref(editingDoctor.id) : '#doctors' }}
+          backLabel={editingDoctor ? 'Back to doctor profile' : 'Back to Doctors'} />
+      )}
+      {selectedCase && <CaseDetail entry={selectedCase} detailTitle={detailTitle} backHref={returnPath} />}
+    </AppShell>
+  )
+}

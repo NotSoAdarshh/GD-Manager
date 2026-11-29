@@ -4,6 +4,17 @@
 
 Read this file at the start of each project analysis. Keep this file current as decisions change. Record confirmed decisions, implementation progress and the next unfinished milestone here. Use this document and [the UI specification](./design.md) as the implementation baseline. Later-release ideas require a separate scope decision.
 
+## Current progress
+
+As of 29 November 2026, the responsive web frontend supports a working intake flow with fictional sample data. New cases and doctors are kept in memory for the current page session and are cleared on refresh.
+
+- **Register and case details.** Search by GD number, patient name or doctor. Filter by doctor, status or due date, and switch between Open, Due today, Overdue and All cases. Desktop rows and mobile cards link to case details. The register shows Work type and quantity separately from Work requested, which displays the same four-quadrant tooth chart used in intake.
+- **New case.** Choose a registered doctor from one Referring doctor dropdown, or add a doctor inline and return to the same draft. The sample UI uses **Patient name** in intake, search, the register and case details. Each work item supports tooth numbers in a four-quadrant chart, with right and left labelled from the patient's perspective. Saving a sample case shows a locally assigned GD number and a Received entry.
+- **Doctors.** Search by name or clinic, add and edit sample doctors, use tap-to-call when a number is available, and browse open and past cases. New case from a profile preselects the doctor.
+- **Frontend implementation and verification.** Shared React components live in `Web/frontend/src/components`, and Tailwind styles are consolidated in `Web/frontend/src/index.css`. Build and lint passed. Browser checks covered the Register, doctor profiles, sample intake, and saving all four tooth quadrants, including phone-width layouts.
+
+**Milestone status.** The sample UI covers part of milestone 2. Milestone 1's anonymized-slip walkthrough is still unrecorded. Completing milestone 2 requires testing with an invited sample account, server-assigned numbers, durable case history, and sample/live dataset isolation. Daily case operations, owner controls, and Android packaging remain open under the existing milestones.
+
 ## Purpose and scope
 
 GD Dental Lab receives artificial tooth and dental prosthesis work from referring doctors. Staff need to answer three questions quickly. Which cases are due? What did the doctor request? Who last changed this case, when and why?

@@ -1,0 +1,66 @@
+import { Badge, DueDate } from './CaseDisplay'
+import ToothChart from './ToothChart'
+
+function CaseWork({ items, showType = false }) {
+  return (
+    <ol className={`work-summary${items.length > 1 ? ' work-summary--numbered' : ''}`}>
+      {items.map((item) => (
+        <li key={item.id}>
+          {showType ? (
+            <>{item.type === 'Other' ? `Other: ${item.description}` : item.type} × {item.quantity}</>
+          ) : Object.values(item.teeth ?? {}).some(Boolean) ? (
+            <ToothChart values={item.teeth} compact />
+          ) : <span className="work-summary-empty">No teeth specified</span>}
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+export default function CaseList({ cases, onOpen, fromDoctor }) {
+  function caseLink(entry) {
+    const origin = fromDoctor ? `?fromDoctor=${encodeURIComponent(fromDoctor)}` : ''
+    return <a className="case-link" href={`#case/${entry.number}${origin}`} onClick={onOpen}>{entry.number}</a>
+  }
+
+  return (
+    <>
+      <table className="case-table">
+        <thead>
+          <tr>
+            <th scope="col">Case number</th><th scope="col">Doctor</th>
+            <th scope="col" className="patient-column">Patient name</th><th scope="col">Work type</th><th scope="col">Work requested</th>
+            <th scope="col">Due date</th><th scope="col">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {cases.map((entry) => (
+            <tr key={entry.number}>
+              <th scope="row">{caseLink(entry)}<span className="tablet-patient">Patient: {entry.patientName}</span></th>
+              <td>{entry.doctor}<span className="metadata">{entry.clinic}</span></td>
+              <td className="patient-column">{entry.patientName}</td>
+              <td><CaseWork items={entry.items} showType /></td>
+              <td><CaseWork items={entry.items} /></td>
+              <td><DueDate entry={entry} /></td>
+              <td><Badge>{entry.status}</Badge></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <ul className="case-cards" aria-label="Cases">
+        {cases.map((entry) => (
+          <li key={entry.number} className="case-card">
+            {caseLink(entry)}
+            <DueDate entry={entry} />
+            <div className="card-doctor">{entry.doctor}<span className="metadata">Patient: {entry.patientName}</span></div>
+            <Badge>{entry.status}</Badge>
+            <div className="card-work">
+              <div><span className="metadata">Work type</span><CaseWork items={entry.items} showType /></div>
+              <div><span className="metadata">Work requested</span><CaseWork items={entry.items} /></div>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </>
+  )
+}
