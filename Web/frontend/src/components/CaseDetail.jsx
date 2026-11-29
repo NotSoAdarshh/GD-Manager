@@ -4,7 +4,7 @@ import CaseStatusAction from './CaseStatusAction'
 import { Badge, DueDate } from './CaseDisplay'
 import ToothChart from './ToothChart'
 
-export default function CaseDetail({ entry, detailTitle, backHref, onAdvance }) {
+export default function CaseDetail({ entry, detailTitle, backHref, onStatusChange }) {
   const status = useRef(null)
   const history = useRef(null)
   return (
@@ -17,8 +17,9 @@ export default function CaseDetail({ entry, detailTitle, backHref, onAdvance }) 
         <div><dt>Due date</dt><dd><DueDate entry={entry} /></dd></div>
         <div><dt>Status</dt><dd tabIndex={-1} ref={status} role="status"><Badge>{entry.status}</Badge></dd></div>
       </dl>
+      {entry.status === 'On hold' && entry.holdReason && <p><strong>Hold reason:</strong> {entry.holdReason}</p>}
       <div className="case-detail-actions">
-        <CaseStatusAction entry={entry} onAdvance={onAdvance} statusRef={status} />
+        <CaseStatusAction entry={entry} onStatusChange={onStatusChange} statusRef={status} />
         <button type="button" onClick={() => history.current.focus()}>View history</button>
       </div>
       <h2>Work requested</h2>

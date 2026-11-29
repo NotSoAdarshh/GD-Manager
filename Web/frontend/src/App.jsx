@@ -7,7 +7,7 @@ import DoctorForm from './components/DoctorForm'
 import DoctorProfile from './components/DoctorProfile'
 import Register from './components/Register'
 import { sampleCases } from './sampleCases'
-import { getCaseHistory, nextCaseSteps } from './caseStatus'
+import { getCaseHistory, getPrimaryCaseStep, nextCaseSteps } from './caseStatus'
 
 const sampleDoctors = [...new Map(sampleCases.map(({ doctor, clinic }) => [
   doctor, { id: doctor, name: doctor, clinic },
@@ -102,17 +102,23 @@ export default function App() {
     window.location.hash = `case/${number}`
   }
 
-  function advanceCase(number, expectedStatus) {
-    const step = nextCaseSteps[expectedStatus]
-    if (!step) return
+  function changeCaseStatus(number, expectedStatus, holdReason) {
     const at = new Date().toISOString()
     setEntries((previous) => previous.map((entry) => {
       if (entry.number !== number || entry.status !== expectedStatus) return entry
-      const event = { status: step.status, previousStatus: entry.status, actor: 'Sample staff', at }
+      const reason = holdReason?.trim()
+      const placingHold = holdReason !== undefined
+      const status = placingHold
+        ? (reason && nextCaseSteps[entry.status] ? 'On hold' : undefined)
+        : getPrimaryCaseStep(entry)?.status
+      if (!status) return entry
+      const event = { status, previousStatus: entry.status, actor: 'Sample staff', at, reason }
       return {
         ...entry,
-        status: step.status,
-        urgency: step.status === 'Delivered' ? undefined : entry.urgency,
+        status,
+        heldFromStatus: placingHold ? entry.status : undefined,
+        holdReason: reason,
+        urgency: status === 'Delivered' ? undefined : entry.urgency,
         history: [event, ...getCaseHistory(entry)],
       }
     }))
@@ -140,7 +146,7 @@ export default function App() {
           onCancel={() => { window.location.hash = editingDoctor ? doctorHref(editingDoctor.id) : '#doctors' }}
           backLabel={editingDoctor ? 'Back to doctor profile' : 'Back to Doctors'} />
       )}
-      {selectedCase && <CaseDetail key={selectedCase.number} entry={selectedCase} detailTitle={detailTitle} backHref={returnPath} onAdvance={advanceCase} />}
+      {selectedCase && <CaseDetail key={selectedCase.number} entry={selectedCase} detailTitle={detailTitle} backHref={returnPath} onStatusChange={changeCaseStatus} />}
     </AppShell>
   )
 }
