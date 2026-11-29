@@ -3,15 +3,15 @@ import CaseList from './CaseList'
 
 const views = ['Open', 'Due today', 'Overdue', 'All cases']
 const statuses = ['Received', 'In production', 'Ready', 'On hold', 'Delivered', 'Cancelled']
-const initialFilters = { search: '', view: 'Open', doctor: '', status: '', due: '' }
+const initialFilters = { search: '', view: 'Open', doctor: '', status: '', workType: '', due: '' }
 
-export default function Register({ entries, onOpen }) {
+export default function Register({ entries, workTypes, onOpen }) {
   const doctors = [...new Set(entries.map(({ doctor }) => doctor))].sort()
   const [filters, setFilters] = useState(initialFilters)
   const [showFilters, setShowFilters] = useState(false)
-  const { search, view, doctor, status, due } = filters
+  const { search, view, doctor, status, workType, due } = filters
   const query = search.trim().toLowerCase()
-  const filterCount = [doctor, status, due].filter(Boolean).length
+  const filterCount = [doctor, status, workType, due].filter(Boolean).length
   const cases = entries
     .filter((entry) => {
       const open = entry.status !== 'Delivered' && entry.status !== 'Cancelled'
@@ -20,7 +20,8 @@ export default function Register({ entries, onOpen }) {
         value.toLowerCase().includes(query),
       )
       return matchesView && matchesSearch && (!doctor || doctor === entry.doctor) &&
-        (!status || status === entry.status) && (!due || due === entry.due)
+        (!status || status === entry.status) && (!due || due === entry.due) &&
+        (!workType || entry.items.some(({ type }) => type === workType))
     })
     .sort((left, right) => left.due.localeCompare(right.due) || left.number.localeCompare(right.number))
 
@@ -59,6 +60,12 @@ export default function Register({ entries, onOpen }) {
             <select value={status} onChange={(event) => updateFilter('status', event.target.value)}>
               <option value="">All statuses</option>
               {statuses.map((name) => <option key={name}>{name}</option>)}
+            </select>
+          </label>
+          <label className="field">Work type
+            <select value={workType} onChange={(event) => updateFilter('workType', event.target.value)}>
+              <option value="">All work types</option>
+              {workTypes.map((type) => <option key={type}>{type}</option>)}
             </select>
           </label>
           <label className="field">Due date

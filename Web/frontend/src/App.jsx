@@ -7,6 +7,7 @@ import DoctorForm from './components/DoctorForm'
 import DoctorProfile from './components/DoctorProfile'
 import Register from './components/Register'
 import { sampleCases } from './sampleCases'
+import { builtInWorkTypes } from './workTypes'
 import { getCaseHistory, getPrimaryCaseStep, nextCaseSteps } from './caseStatus'
 
 const sampleDoctors = [...new Map(sampleCases.map(({ doctor, clinic }) => [
@@ -20,6 +21,8 @@ function doctorHref(id) {
 
 export default function App() {
   const [entries, setEntries] = useState(() => sampleCases.map((entry) => ({ ...entry, doctorId: entry.doctor })))
+  const [customWorkTypes, setCustomWorkTypes] = useState([])
+  const workTypes = [...builtInWorkTypes, ...customWorkTypes]
   const [doctors, setDoctors] = useState(sampleDoctors)
   const [route, setRoute] = useState(() => window.location.hash)
   const caseReturn = useRef(null)
@@ -128,14 +131,15 @@ export default function App() {
     <AppShell isForm={isIntake || addingDoctor || Boolean(editingDoctor)}
       section={isDirectory || profile || addingDoctor || editingDoctor ? 'doctors' : 'register'}>
       <section hidden={!isRegister} aria-label="Case register">
-        <Register entries={caseEntries} onOpen={(event) => rememberLink(event, caseReturn, '#register')} />
+        <Register entries={caseEntries} workTypes={workTypes} onOpen={(event) => rememberLink(event, caseReturn, '#register')} />
       </section>
       <section hidden={!isDirectory} aria-label="Doctor directory">
         <DoctorDirectory doctors={doctors} onOpen={(event) => rememberLink(event, doctorReturn, '#doctors')} />
       </section>
       {isIntake && (
         <CaseIntake addingDoctor={addingInline} doctors={doctors.filter(({ active }) => active !== false)}
-          initialDoctorId={initialDoctor?.id} receivedDefault={sampleLabDate} onAddDoctor={addDoctor} onSave={saveCase} />
+          initialDoctorId={initialDoctor?.id} receivedDefault={sampleLabDate}
+          workTypes={workTypes} onAddWorkType={(type) => setCustomWorkTypes((previous) => [...previous, type])} onAddDoctor={addDoctor} onSave={saveCase} />
       )}
       {profile && (
         <DoctorProfile key={profile.id} doctor={profile} entries={caseEntries} hidden={Boolean(selectedCase)}

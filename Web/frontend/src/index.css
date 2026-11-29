@@ -85,7 +85,7 @@
   .filter-chip { @apply rounded-full bg-transparent narrow:px-2 narrow:text-[13px]; }
   .filter-chip:hover { @apply bg-hover; }
   .filter-chip[aria-pressed="true"] { @apply border-muted bg-selected; }
-  .advanced-filters { @apply grid grid-cols-[repeat(3,minmax(0,220px))] gap-3 narrow:hidden narrow:grid-cols-[minmax(0,1fr)]; }
+  .advanced-filters { @apply grid grid-cols-[repeat(4,minmax(0,220px))] gap-3 narrow:hidden narrow:grid-cols-[minmax(0,1fr)]; }
   .advanced-filters.is-open { @apply narrow:grid; }
   .filter-toggle { @apply hidden narrow:block narrow:justify-self-start; }
 
@@ -179,7 +179,7 @@
 
   .case-detail-actions, .case-dialog-actions { @apply mb-6 flex flex-wrap items-center gap-3; }
   .case-dialog-actions { @apply mb-0 justify-end; }
-  .case-status-dialog {
+  .case-status-dialog, .work-type-dialog {
     @apply fixed inset-0 m-auto h-fit w-[calc(100%-32px)] max-w-[400px] rounded-[10px] border-0 bg-surface p-6 text-ink;
     @apply backdrop:bg-black/60;
   }
