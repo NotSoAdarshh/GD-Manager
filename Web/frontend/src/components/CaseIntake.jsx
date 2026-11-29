@@ -14,12 +14,16 @@ function newItem(id) {
   return { id, type: '', quantity: '1', description: '', teeth: {}, material: '', shade: '', instructions: '' }
 }
 
-export default function CaseIntake({ addingDoctor, doctors, initialDoctorId, receivedDefault, workTypes, onAddWorkType, onAddDoctor, onSave }) {
-  const [draft, setDraft] = useState({
+export default function CaseIntake({ entry, formHref, backHref, addingDoctor, doctors, initialDoctorId, receivedDefault, workTypes, onAddWorkType, onAddDoctor, onSave }) {
+  const [draft, setDraft] = useState(() => entry ? {
+    doctorId: entry.doctorId, patientName: entry.patientName, received: entry.received ?? '',
+    due: entry.due, instructions: entry.instructions ?? '',
+    items: entry.items.map((item) => ({ ...newItem(item.id), ...item })),
+  } : {
     doctorId: initialDoctorId ?? '', patientName: '', received: receivedDefault, due: '', instructions: '', items: [newItem(0)],
   })
   const doctorField = useRef(null)
-  const nextItem = useRef(1)
+  const nextItem = useRef(Math.max(0, ...(entry?.items ?? []).map(({ id }) => id)) + 1)
   const pendingItem = useRef(null)
   const workTypeDialog = useRef(null)
   const workTypeItem = useRef(null)
@@ -72,12 +76,16 @@ export default function CaseIntake({ addingDoctor, doctors, initialDoctorId, rec
     setDraft((previous) => ({ ...previous, items: [...previous.items, newItem(id)] }))
   }
 
+  const title = entry ? 'Edit case' : 'New case'
+  const [formPath, formQuery] = formHref.split('?')
+  const inlineHref = `${formPath}/add-doctor${formQuery ? `?${formQuery}` : ''}`
+
   function closeDoctor() {
     if (openedDoctor.current) {
       window.history.back()
     } else {
       openedDoctor.current = true
-      window.location.replace(initialDoctorId ? `#new-case?doctor=${encodeURIComponent(initialDoctorId)}` : '#new-case')
+      window.location.replace(formHref)
     }
   }
 
@@ -106,18 +114,18 @@ export default function CaseIntake({ addingDoctor, doctors, initialDoctorId, rec
     })
   }
 
-  if (addingDoctor) return <DoctorForm doctors={doctors} onSave={selectDoctor} onCancel={closeDoctor} backLabel="Back to New case" />
+  if (addingDoctor) return <DoctorForm doctors={doctors} onSave={selectDoctor} onCancel={closeDoctor} backLabel={`Back to ${title}`} />
 
   return (
     <>
       <form className="intake" onSubmit={submit}>
-        <a className="back-link" href="#register">Back to Register</a>
-        <h1>New case</h1>
+        <a className="back-link" href={backHref}>{backHref === "#register" ? "Back to Register" : "Back to case"}</a>
+        <h1>{title}</h1>
         <p>Sample cases are kept until this page is refreshed.</p>
         <section className="intake-group" aria-labelledby="intake-doctor">
           <div className="page-heading">
             <h2 id="intake-doctor">Doctor</h2>
-            <a className="secondary-action" href={initialDoctorId ? `#new-case/add-doctor?doctor=${encodeURIComponent(initialDoctorId)}` : "#new-case/add-doctor"} onClick={() => { openedDoctor.current = true }}>Add doctor</a>
+            <a className="secondary-action" href={inlineHref} onClick={() => { openedDoctor.current = true }}>Add doctor</a>
           </div>
           <label className="field">Referring doctor
             <select ref={doctorField} required value={draft.doctorId} onChange={(event) => update('doctorId', event.target.value)}>
@@ -172,11 +180,11 @@ export default function CaseIntake({ addingDoctor, doctors, initialDoctorId, rec
         <section className="intake-group" aria-labelledby="intake-dates">
           <h2 id="intake-dates">Dates</h2>
           <div className="date-fields">
-            <TextField label="Received date" type="date" required value={draft.received} onChange={(value) => update('received', value)} />
+            <TextField label="Received date" type="date" required={!entry || Boolean(entry.received)} value={draft.received} onChange={(value) => update('received', value)} />
             <TextField label="Due date" type="date" required min={draft.received} value={draft.due} onChange={(value) => update('due', value)} />
           </div>
         </section>
-        <div className="intake-actions"><button type="submit" className="primary-action">Save case</button></div>
+        <div className="intake-actions"><button type="submit" className="primary-action">{entry ? "Save changes" : "Save case"}</button></div>
       </form>
       <CustomWorkTypeDialog dialogRef={workTypeDialog} workTypes={workTypes} onAdd={addWorkType} />
     </>

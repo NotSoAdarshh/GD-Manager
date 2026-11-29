@@ -6,6 +6,8 @@ Read this file at the start of each project analysis. Keep this file current as 
 
 ## Current progress
 
+The sample Register supports editing open cases with before-and-after history and removing cases after confirmation. Removed sample entries are excluded from the Register, Dashboard and doctor profiles.
+
 As of 29 November 2026, the responsive web frontend supports a working intake flow with fictional sample data. New cases and doctors are kept in memory for the current page session and are cleared on refresh.
 
 - **Register and case details.** Search by GD number, patient name or doctor. Filter by doctor, status or due date, and switch between Open, Due today, Overdue and All cases. Desktop rows and mobile cards link to case details. The register shows Work type and quantity separately from Work requested, which displays the same four-quadrant tooth chart used in intake.

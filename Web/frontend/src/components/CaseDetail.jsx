@@ -1,15 +1,16 @@
 import { useRef } from 'react'
+import DeleteCase from './DeleteCase'
 import CaseHistory from './CaseHistory'
 import CaseStatusAction from './CaseStatusAction'
 import { Badge, DueDate } from './CaseDisplay'
 import ToothChart from './ToothChart'
 
-export default function CaseDetail({ entry, detailTitle, backHref, onStatusChange }) {
+export default function CaseDetail({ entry, detailTitle, backHref, editHref, onDelete, onStatusChange }) {
   const status = useRef(null)
   const history = useRef(null)
   return (
     <section className="case-detail">
-      <a className="back-link" href={backHref}>{backHref === '#register' ? 'Back to Register' : 'Back to doctor profile'}</a>
+      <a className="back-link" href={backHref}>{backHref === '#dashboard' ? 'Back to Dashboard' : backHref === '#register' ? 'Back to Register' : 'Back to doctor profile'}</a>
       <h1 ref={detailTitle} tabIndex={-1}>{entry.number}</h1>
       <p className="detail-doctor">{entry.doctor}<span className="metadata">{entry.clinic}</span></p>
       <dl className="detail-fields">
@@ -21,6 +22,11 @@ export default function CaseDetail({ entry, detailTitle, backHref, onStatusChang
       <div className="case-detail-actions">
         <CaseStatusAction entry={entry} onStatusChange={onStatusChange} statusRef={status} />
         <button type="button" onClick={() => history.current.focus()}>View history</button>
+      </div>
+      <div className="case-detail-actions">
+        {entry.status !== 'Delivered' && entry.status !== 'Cancelled' &&
+          <a className="secondary-action" href={editHref}>Edit case</a>}
+        <DeleteCase entry={entry} onDelete={onDelete} />
       </div>
       <h2>Work requested</h2>
       {entry.items && (

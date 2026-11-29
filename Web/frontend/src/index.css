@@ -187,4 +187,47 @@
   .case-history { @apply mt-6; }
   .case-history ol { @apply m-0 list-none p-0; }
   .case-history li { @apply border-0 border-b border-solid border-divider py-3; }
+
+  .rail .lab-name { @apply narrow:hidden; }
+  .rail nav { @apply narrow:w-full; }
+  .rail nav a { @apply narrow:flex-1 narrow:text-center; }
+  .dashboard { @apply mx-auto grid max-w-[1280px] gap-6; }
+  .dashboard-welcome { @apply text-[32px]/[1.08] font-semibold tracking-[-.03em]; }
+  .dashboard-details { @apply min-w-0 rounded-[10px] bg-surface p-6 narrow:p-4; }
+
+  @media (width >= 1024px) {
+    .dashboard { @apply min-h-[clamp(0px,calc(100dvh-64px),640px)] grid-cols-2 content-center items-start gap-8; }
+    .dashboard-welcome { @apply pt-6 text-[clamp(36px,3.6vw,60px)]/[1.08]; }
+    .dashboard-welcome span { @apply block; }
+  }
+
+  .dashboard-section + .dashboard-section { @apply mt-6; }
+  .dashboard-section .page-heading { @apply min-h-11; }
+  .dashboard-section .back-link { @apply mb-0; }
+  .dashboard-overview, .dashboard-queue { @apply m-0 list-none p-0; }
+  .dashboard-overview {
+    @apply mt-3 grid grid-cols-3 border-0 border-y border-solid border-divider narrow:grid-cols-1;
+  }
+  .dashboard-overview li + li {
+    @apply border-0 border-l border-solid border-divider narrow:border-l-0 narrow:border-t;
+  }
+  .dashboard-overview a {
+    @apply flex min-h-11 flex-col justify-center gap-1 px-3 py-3 no-underline hover:bg-hover;
+    @apply narrow:flex-row narrow:items-center narrow:justify-between narrow:px-0 narrow:py-2;
+  }
+  .dashboard-count { @apply text-[18px]/[24px] font-semibold tabular-nums; }
+  .dashboard-queue-head, .dashboard-queue li {
+    @apply grid grid-cols-[minmax(0,1fr)_minmax(96px,0.65fr)_104px] items-start gap-3;
+  }
+  .dashboard-queue-head { @apply mt-3 pb-2 narrow:hidden; }
+  .dashboard-queue li { @apply border-0 border-t border-solid border-divider py-3 narrow:grid-cols-[minmax(0,1fr)_auto]; }
+  .dashboard-queue li > .badge { @apply narrow:col-start-1; }
+  .dashboard-queue .due-date { @apply narrow:justify-items-end; }
+  .dashboard-case .case-link { @apply inline-flex underline narrow:min-h-11 narrow:items-center; }
+
+  .case-row-actions { @apply grid w-fit gap-1 narrow:col-span-full; }
+  .case-row-action {
+    @apply inline-flex size-8 items-center justify-center rounded-[6px] border border-solid border-control-border bg-transparent p-0 text-ink;
+    @apply hover:bg-hover narrow:size-11;
+  }
 }

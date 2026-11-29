@@ -1,4 +1,6 @@
+import { Pencil } from 'lucide-react'
 import { Badge, DueDate } from './CaseDisplay'
+import DeleteCase from './DeleteCase'
 import ToothChart from './ToothChart'
 
 function CaseWork({ items, showType = false }) {
@@ -17,7 +19,21 @@ function CaseWork({ items, showType = false }) {
   )
 }
 
-export default function CaseList({ cases, onOpen, fromDoctor }) {
+function CaseRowActions({ entry, onDelete, onOpen }) {
+  return (
+    <div className="case-row-actions">
+      {entry.status !== 'Delivered' && entry.status !== 'Cancelled' && (
+        <a className="case-row-action" href={`#case/${entry.number}/edit?from=register`}
+          aria-label={`Edit case ${entry.number}`} title="Edit case" onClick={onOpen}>
+          <Pencil size={16} aria-hidden="true" />
+        </a>
+      )}
+      <DeleteCase entry={entry} onDelete={onDelete} compact />
+    </div>
+  )
+}
+
+export default function CaseList({ cases, onOpen, onDelete, fromDoctor }) {
   function caseLink(entry) {
     const origin = fromDoctor ? `?fromDoctor=${encodeURIComponent(fromDoctor)}` : ''
     return <a className="case-link" href={`#case/${entry.number}${origin}`} onClick={onOpen}>{entry.number}</a>
@@ -31,6 +47,7 @@ export default function CaseList({ cases, onOpen, fromDoctor }) {
             <th scope="col">Case number</th><th scope="col">Doctor</th>
             <th scope="col" className="patient-column">Patient name</th><th scope="col">Work type</th><th scope="col">Work requested</th>
             <th scope="col">Due date</th><th scope="col">Status</th>
+            {onDelete && <th scope="col">Actions</th>}
           </tr>
         </thead>
         <tbody>
@@ -43,6 +60,7 @@ export default function CaseList({ cases, onOpen, fromDoctor }) {
               <td><CaseWork items={entry.items} /></td>
               <td><DueDate entry={entry} /></td>
               <td><Badge>{entry.status}</Badge></td>
+              {onDelete && <td><CaseRowActions entry={entry} onDelete={onDelete} onOpen={onOpen} /></td>}
             </tr>
           ))}
         </tbody>
@@ -58,6 +76,7 @@ export default function CaseList({ cases, onOpen, fromDoctor }) {
               <div><span className="metadata">Work type</span><CaseWork items={entry.items} showType /></div>
               <div><span className="metadata">Work requested</span><CaseWork items={entry.items} /></div>
             </div>
+            {onDelete && <CaseRowActions entry={entry} onDelete={onDelete} onOpen={onOpen} />}
           </li>
         ))}
       </ul>

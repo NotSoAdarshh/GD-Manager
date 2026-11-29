@@ -5,9 +5,9 @@ const views = ['Open', 'Due today', 'Overdue', 'All cases']
 const statuses = ['Received', 'In production', 'Ready', 'On hold', 'Delivered', 'Cancelled']
 const initialFilters = { search: '', view: 'Open', doctor: '', status: '', workType: '', due: '' }
 
-export default function Register({ entries, workTypes, onOpen }) {
+export default function Register({ entries, workTypes, onOpen, onDelete, initialView = 'Open' }) {
   const doctors = [...new Set(entries.map(({ doctor }) => doctor))].sort()
-  const [filters, setFilters] = useState(initialFilters)
+  const [filters, setFilters] = useState(() => ({ ...initialFilters, view: initialView }))
   const [showFilters, setShowFilters] = useState(false)
   const { search, view, doctor, status, workType, due } = filters
   const query = search.trim().toLowerCase()
@@ -80,7 +80,7 @@ export default function Register({ entries, workTypes, onOpen }) {
           <button type="button" onClick={() => setFilters(initialFilters)}>Clear filters</button>
         </div>
       ) : (
-        <CaseList cases={cases} onOpen={onOpen} />
+        <CaseList cases={cases} onOpen={onOpen} onDelete={onDelete} />
       )}
     </>
   )
