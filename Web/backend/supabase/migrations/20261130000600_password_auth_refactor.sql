@@ -98,7 +98,7 @@ begin
 end;
 $$;
 
-create function private.provision_manual_first_owner(
+create or replace function private.provision_manual_first_owner(
   p_dataset public.lab_dataset,
   p_timezone text,
   p_auth_user_id uuid,

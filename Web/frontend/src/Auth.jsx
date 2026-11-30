@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { createClient } from '@supabase/supabase-js'
+import { createClient, isAuthRetryableFetchError } from '@supabase/supabase-js'
 import { ArrowLeft, Eye, EyeOff } from 'lucide-react'
 import { client, publishableKey, staffProfile, supabaseUrl } from './supabase'
 
@@ -36,24 +36,35 @@ export default function Auth({ page, accessError }) {
         })
         if (error) throw new Error('Sign-in failed. Check your email and password and try again.')
         const profile = await staffProfile(data.user.id)
-        if (!profile?.active) {
+        if (!profile) {
           await client.auth.signOut({ scope: 'local' })
-          throw new Error('Your lab access could not be confirmed. Contact the lab owner.')
+          throw new Error('No staff profile found for this account. Make sure this account is provisioned as staff or owner.')
+        }
+        if (!profile.active) {
+          await client.auth.signOut({ scope: 'local' })
+          throw new Error('Your lab account is deactivated. Contact the lab owner.')
         }
         openWorkspace()
       } else if (reset) {
-        await client.auth.resetPasswordForEmail(fields.get('email').trim(), {
+        const { error } = await client.auth.resetPasswordForEmail(fields.get('email').trim(), {
           redirectTo: new URL('/auth/recovery', window.location.origin).href,
         })
-        setDone('If an account exists for that email, you’ll receive a password reset link.')
+        if (isAuthRetryableFetchError(error) && error.status === 0) {
+          throw new Error('Could not reach password recovery. Check your connection and try again.')
+        }
+        // Delivery and email-specific throttling can fail only for existing accounts.
+        setDone('If the email is registered and delivery succeeds, you’ll receive a reset link. If it doesn’t arrive, wait a few minutes and try again or contact the lab owner.')
       } else if (!temporary) {
         const isolated = createClient(supabaseUrl, publishableKey, {
           auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'gd-password-link' },
         })
         window.history.replaceState(null, '', window.location.pathname + window.location.search)
-        const { error } = await isolated.auth.verifyOtp({ token_hash: hash, type: invite ? 'invite' : 'recovery' })
+        const { data, error } = await isolated.auth.verifyOtp({ token_hash: hash, type: invite ? 'invite' : 'recovery' })
+        if (error && error.code !== 'otp_expired' && error.code !== 'validation_failed') {
+          throw new Error('Could not verify this link right now. Wait a moment and try again.')
+        }
         setHash(null)
-        if (error) throw new Error(invite ? 'This invitation is expired or already used. Ask the lab owner for a new link.'
+        if (error || !data.session) throw new Error(invite ? 'This invitation is expired or already used. Request a password reset if you already accepted it, or ask the lab owner for a new invitation.'
           : 'This reset link is expired or already used. Request a new one.')
         setTemporary(isolated)
       } else {
@@ -83,7 +94,10 @@ export default function Auth({ page, accessError }) {
                 : 'Continue to verify the link and choose your password.')}
         </p>
         {done ? (
-          <a href="/login" className="underline">Sign in</a>
+          <div className="flex flex-wrap gap-4">
+            <a href="/login" className="underline">Sign in</a>
+            {reset && <button type="button" className="underline" onClick={() => setDone('')}>Request another link</button>}
+          </div>
         ) : canSubmit && (
           <form onSubmit={submit} className="grid gap-4">
             {(login || reset) && <label className="grid gap-2">Email
@@ -121,7 +135,10 @@ export default function Auth({ page, accessError }) {
           {login ? <>
             <button type="button" onClick={() => { setRequestReset(true); setError('') }} className="min-h-11 underline">Forgot password?</button>
             <a href="/signup" className="underline">Invited to join?</a>
-          </> : <a href="/login" className="inline-flex min-h-11 items-center gap-2 underline"><ArrowLeft size={15} /> Back to sign in</a>}
+          </> : <>
+            <a href="/login" className="inline-flex min-h-11 items-center gap-2 underline"><ArrowLeft size={15} /> Back to sign in</a>
+            {invite && !hash && !temporary && <a href="/auth/recovery" className="underline">Request a password reset</a>}
+          </>}
         </nav>}
       </section>
     </main>

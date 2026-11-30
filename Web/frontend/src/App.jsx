@@ -92,11 +92,12 @@ export default function App({ profile }) {
       setLoadError('')
     } catch (failure) {
       if (request !== loadVersion.current) return
-      if (failure.status === 403 || failure.code === 'PT403') {
+      const denied = [401, 403].includes(failure.status) || failure.code === 'PT403'
+      if (denied) {
         setLab(emptyLab)
-        await client.auth.signOut({ scope: 'local' })
+        setDetail(null)
       }
-      setLoadError('Lab records could not be loaded. Check your connection and try again.')
+      setLoadError(denied ? failure.message : 'Lab records could not be loaded. Check your connection and try again.')
     }
   }, [])
 

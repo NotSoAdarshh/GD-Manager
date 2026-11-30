@@ -77,13 +77,15 @@ async function handleInvitation(request) {
   if (prepareError) return databaseError(prepareError);
 
   // Preparation verifies owner access and password authentication before the Auth administrative call.
+  let accepted = invitation.accepted;
   let deliveryFailed = false;
-  if (!invitation.invited || (resend && !invitation.accepted)) {
+  if (!invitation.invited || (resend && !accepted)) {
     const secretKey = projectKey("SUPABASE_SECRET_KEYS", "SUPABASE_SERVICE_ROLE_KEY");
     const admin = createClient(url, secretKey, { auth: authOptions });
     const { error } = await admin.auth.admin.inviteUserByEmail(invitation.email, {
       data: { gd_invitation_id: invitation.id },
     });
+    accepted = resend && invitation.invited && error?.code === "email_exists";
     deliveryFailed = error !== null;
   }
 
@@ -94,6 +96,9 @@ async function handleInvitation(request) {
     return respond({ error: "Auth could not send the invitation. Retry with the same details." }, 502);
   }
   if (completeError) return databaseError(completeError);
+  if (resend && accepted) {
+    return respond({ error: "This invitation was already accepted. Ask the recipient to request a password reset from the sign-in page." }, 409);
+  }
   if (resend && deliveryFailed) {
     return respond({ error: "Auth could not resend the invitation." }, 502);
   }

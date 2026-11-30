@@ -15,8 +15,7 @@ function configuredClient() {
 export const client = configuredClient()
 
 export async function staffProfile(id) {
-  const { data, error } = await client.from('staff_profiles')
-    .select('user_id, display_name, role, active, dataset').eq('user_id', id).maybeSingle()
+  const { data, error } = await client.rpc('get_own_staff_profile').maybeSingle()
   if (error) throw error
-  return data
+  return data?.user_id === id ? data : null
 }

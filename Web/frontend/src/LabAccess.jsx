@@ -26,12 +26,22 @@ export default function LabAccess() {
         try {
           const profile = await staffProfile(session.user.id)
           if (request !== revision) return
+          if (!profile) {
+            setAccess(null)
+            setError('No staff profile found for this account. Contact the lab owner.')
+            return
+          }
+          if (!profile.active) {
+            setAccess(null)
+            setError('Your lab account is deactivated. Contact the lab owner.')
+            return
+          }
           setError('')
-          setAccess(profile?.active ? profile : null)
-        } catch {
+          setAccess(profile)
+        } catch (err) {
           if (request !== revision) return
           setAccess(null)
-          setError('Lab access could not be verified. Sign in again to retry.')
+          setError(err.message || 'Lab access could not be verified. Sign in again to retry.')
         }
       })
     })

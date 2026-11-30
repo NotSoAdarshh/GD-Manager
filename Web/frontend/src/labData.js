@@ -48,7 +48,7 @@ export async function loadLab() {
     rpc('lab_clock'),
     read(client.from('lab_settings').select('version').maybeSingle()),
   ])
-  if (!clock || !settings) throw Object.assign(new Error('Your lab access could not be verified.'), { status: 403 })
+  if (!clock || !settings) throw Object.assign(new Error('Your lab access could not be verified. Lab settings may not be provisioned for this dataset.'), { status: 403 })
   return {
     clock: { ...clock, version: settings.version },
     doctors: doctors.map((doctor) => ({ ...doctor, phone: doctor.phone ?? '', email: doctor.email ?? '' })),
