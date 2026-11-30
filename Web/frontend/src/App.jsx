@@ -43,6 +43,7 @@ export default function App({ profile }) {
   const [busy, setBusy] = useState(false)
   const activeAction = useRef(false)
   const loadVersion = useRef(0)
+  const closingChangesChannel = useRef(Promise.resolve())
   const pending = useRef(new Map())
   const owner = profile.role === 'owner'
   const [route, setRoute] = useState(() => window.location.hash)
@@ -120,13 +121,14 @@ export default function App({ profile }) {
 
   useEffect(() => {
     let pendingRefresh
+    let fallbackRefresh
     let active = true
     function reconcile() {
       if (active && pendingRefresh === undefined) {
         pendingRefresh = setTimeout(() => {
           pendingRefresh = undefined
           refresh()
-        }, 100)
+        }, 40)
       }
     }
 
@@ -165,10 +167,29 @@ export default function App({ profile }) {
       if (status === 'SUBSCRIBED') reconcile()
     })
 
+    let changes
+    closingChangesChannel.current.then(() => {
+      if (!active) return
+      fallbackRefresh = setInterval(reconcile, 5000)
+      changes = client.channel(`lab-changes:${profile.dataset}`, { config: { private: true } })
+      changes.on('broadcast', { event: 'changed' }, reconcile).subscribe((status) => {
+        if (!active) return
+        if (status === 'SUBSCRIBED') {
+          clearInterval(fallbackRefresh)
+          fallbackRefresh = undefined
+          reconcile()
+        } else if (fallbackRefresh === undefined) {
+          fallbackRefresh = setInterval(reconcile, 5000)
+        }
+      })
+    })
+
     return () => {
       active = false
       clearTimeout(pendingRefresh)
+      clearInterval(fallbackRefresh)
       void client.removeChannel(channel)
+      if (changes) closingChangesChannel.current = client.removeChannel(changes)
     }
   }, [profile.dataset, refresh])
 
@@ -290,7 +311,6 @@ export default function App({ profile }) {
       <div className="page-heading mb-4">
         <span className="metadata">{profile.display_name}{profile.dataset === 'sample' ? ' · Sample data' : ''}</span>
         <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={refresh}>Refresh</button>
           <button type="button" onClick={signOut}>Sign out</button>
         </div>
       </div>

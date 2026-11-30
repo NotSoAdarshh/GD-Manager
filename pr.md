@@ -210,4 +210,6 @@ Run these checks against the sample dataset. Verify both what staff see and the 
 
 **Realtime refresh latency reduced locally.** Doctor and case inserts update the visible list on receipt. New cases display their work items when the targeted read finishes. A background refresh reconciles the remaining data.
 
-**Next session.** Apply the Realtime migration before publishing the frontend and verify cross-session refresh. Verify staff approval in the live owner's Staff panel. Direct Supabase sign-up still uses email confirmation. Repeat the remaining hosted acceptance checks and validate the intake fields against one anonymized slip.
+**Production Realtime enabled.** The Supabase publication now includes cases and doctors. Private dataset notifications cover edits, removals, work items, case history, and lab settings. The updated frontend removes manual refresh and is pending publication.
+
+**Next session.** Publish the automatic-refresh frontend and verify updates between two authenticated browser sessions. Verify staff approval in the live owner's Staff panel. Direct Supabase sign-up still uses email confirmation. Repeat the remaining hosted acceptance checks and validate the intake fields against one anonymized slip.
