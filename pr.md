@@ -6,9 +6,13 @@ Read this file at the start of each project analysis. Keep this file current as 
 
 ## Current progress
 
-**30 November 2026 · Responsive web preview with fictional sample data.** The current UI runs in memory. Refreshing restores the sample dataset and clears new cases, doctor edits, custom work types, and case changes. Due views use the fixed sample lab date of 29 November 2026.
+**30 November 2026 · Web client connected to Supabase.** The register, Dashboard, doctor directory, case details and history now read from Supabase after sign-in. Case and doctor forms save through the existing database functions. The frontend fixture, fixed lab date, client-assigned case numbers and demo deletion were removed. Cancellation preserves records and history. The owner view uses the staff invitation function and the existing staff and settings operations.
 
-| Area | Implemented in the sample frontend |
+**Local verification.** A native Supabase stack and the Vite frontend passed browser checks for invitation acceptance, password sign-in, owner authenticator enrollment, inline doctor creation, two-item intake, reload persistence, case edits, notes, hold and resume, delivery, password recovery, sign-out and switching between isolated sample and live accounts. Cancellation also passed at 360 px. Database checks verified write idempotency, stale version rejection and anonymous access denial. The experimental native gateway returned 404 for `invite-staff`. The same JavaScript function accepted an owner invitation from the browser when served separately with Deno against the local Supabase project.
+
+**Earlier responsive preview with fictional sample data.** This table records the interactions demoed before the data connection.
+
+| Area | Implemented in the earlier sample frontend |
 | --- | --- |
 | Dashboard | Welcomes staff to GD Dental Lab and shows counts for Overdue, Due today and Open cases. Each count opens the corresponding Register view. The Needs attention queue links to the first five overdue or due-today cases, sorted by due date and case number. A New case shortcut opens intake. The desktop welcome and work panel sit side by side and stack on phones. |
 | Register | Search by GD number, patient name or doctor. Switch between Open, Due today, Overdue and All cases, and filter by doctor, status, work type or due date. Desktop rows and mobile cards link to case details. Work type and quantity appear separately from Work requested, which uses the same four-quadrant tooth chart as intake. Desktop rows have an Actions column after Status, with stacked Lucide pencil and trash controls. Mobile cards expose the same actions. |
@@ -19,7 +23,11 @@ Read this file at the start of each project analysis. Keep this file current as 
 | Doctors | Search by doctor or clinic, add and edit sample doctors, and use tap-to-call when a phone number is available. Profiles show open and past cases. Starting a case from a profile preselects the doctor. |
 | Frontend | Reusable React components live in `Web/frontend/src/components`, with Tailwind styles in `Web/frontend/src/index.css`. Browser checks covered intake and quadrant rendering, custom work types, the Dashboard, Register navigation, status transitions, and direct edit and delete actions. The latest icon and Actions-column change passed build and lint. |
 
-**Milestone status.** The sample UI covers part of milestones 2 and 3. The milestone 1 walkthrough with an anonymized slip remains unrecorded. The next unfinished milestone is completing the intake path with an invited Supabase sample account, server-assigned numbers, durable history and verified sample/live isolation. The remaining daily operations, owner controls, persistent drafts and Android verification are tracked in the existing release plan.
+**30 November 2026 · Supabase database and invitation function deployed.** The [GD Dental Lab project](https://supabase.com/dashboard/project/azohlsyoulegfbewbjur) is healthy in Mumbai on the Free plan. All four migrations are recorded in the hosted database and `invite-staff` is deployed. Auth public and anonymous signups are disabled and TOTP is enabled. Hosted checks verified row-level security, sample/live isolation, separate numbering sequences and rejection of unauthenticated invitation requests. Local PostgreSQL checks also covered owner MFA, intake retries, version conflicts, append-only history and competing writes. The app's HTTPS origin, custom SMTP, lab timezone and first owner accounts are pending. The project must be configured for live use under the release plan before storing lab records. See [backend setup](./Web/backend/README.md).
+
+**Milestone status.** The invited-sample intake now works against a local Supabase stack, including server-assigned case numbers and durable history. The milestone 1 walkthrough with an anonymized slip remains unrecorded. Hosted configuration and authenticated smoke tests, persistent drafts and Android verification remain open.
+
+**30 November 2026 · Backend hardening verified locally.** The follow-up migration checks that each staff or owner session still exists and rejects banned accounts. Case saves report malformed work-item IDs as validation errors. The invitation function restricts allowed CORS origins via `ALLOWED_ORIGIN` / `SUPABASE_AUTH_SITE_URL` and distinguishes Auth outages from sign-in failures. The migration and function update are pending hosted deployment.
 
 ## Purpose and scope
 
@@ -172,4 +180,4 @@ Run these checks against the sample dataset. Verify both what staff see and the 
 | Email links across devices | Start password recovery on Android and open the email in a different browser. Verify the intended account even if another user is signed in. Repeat with an invitation. Test a scanner opening the link, an expired link, reuse after success and an owner recovery with MFA. |
 | Inactive doctor | Open an inactive profile on web and Android. History remains visible and ordinary intake is unavailable. Exercise deactivation between doctor selection and save, owner reactivation, and creation of a linked remake that inherits the inactive doctor. |
 
-**Next session.** Validate the intake fields against one anonymized slip, then build the doctor-to-case intake path in milestone 2.
+**Next session.** Validate the intake fields against one anonymized slip, configure hosted email and provision the first hosted sample owner, then repeat the intake acceptance checks against the hosted project.
