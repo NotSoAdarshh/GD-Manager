@@ -1,0 +1,14 @@
+{
+  "name": "gd-manager-backend",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "supabase start",
+    "status": "supabase status",
+    "lint": "supabase db lint --fail-on error",
+    "stop": "supabase stop"
+  },
+  "devDependencies": {
+    "supabase": "3.4.0"
+  }
+}
