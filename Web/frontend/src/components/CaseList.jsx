@@ -1,6 +1,6 @@
 import { Pencil } from 'lucide-react'
 import { Badge, DueDate } from './CaseDisplay'
-import DeleteCase from './DeleteCase'
+import CancelCase from './CancelCase'
 import ToothChart from './ToothChart'
 
 function CaseWork({ items, showType = false }) {
@@ -19,7 +19,7 @@ function CaseWork({ items, showType = false }) {
   )
 }
 
-function CaseRowActions({ entry, onDelete, onOpen }) {
+function CaseRowActions({ entry, onCancelCase, onOpen }) {
   return (
     <div className="case-row-actions">
       {entry.status !== 'Delivered' && entry.status !== 'Cancelled' && (
@@ -28,12 +28,12 @@ function CaseRowActions({ entry, onDelete, onOpen }) {
           <Pencil size={16} aria-hidden="true" />
         </a>
       )}
-      <DeleteCase entry={entry} onDelete={onDelete} compact />
+      <CancelCase entry={entry} onCancelCase={onCancelCase} compact />
     </div>
   )
 }
 
-export default function CaseList({ cases, onOpen, onDelete, fromDoctor }) {
+export default function CaseList({ cases, onOpen, onCancelCase, fromDoctor }) {
   function caseLink(entry) {
     const origin = fromDoctor ? `?fromDoctor=${encodeURIComponent(fromDoctor)}` : ''
     return <a className="case-link" href={`#case/${entry.number}${origin}`} onClick={onOpen}>{entry.number}</a>
@@ -45,22 +45,22 @@ export default function CaseList({ cases, onOpen, onDelete, fromDoctor }) {
         <thead>
           <tr>
             <th scope="col">Case number</th><th scope="col">Doctor</th>
-            <th scope="col" className="patient-column">Patient name</th><th scope="col">Work type</th><th scope="col">Work requested</th>
+            <th scope="col" className="patient-column">Clinic reference</th><th scope="col">Work type</th><th scope="col">Work requested</th>
             <th scope="col">Due date</th><th scope="col">Status</th>
-            {onDelete && <th scope="col">Actions</th>}
+            {onCancelCase && <th scope="col">Actions</th>}
           </tr>
         </thead>
         <tbody>
           {cases.map((entry) => (
             <tr key={entry.number}>
-              <th scope="row">{caseLink(entry)}<span className="tablet-patient">Patient: {entry.patientName}</span></th>
+              <th scope="row">{caseLink(entry)}<span className="tablet-patient">Ref: {entry.clinicReference}</span></th>
               <td>{entry.doctor}<span className="metadata">{entry.clinic}</span></td>
-              <td className="patient-column">{entry.patientName}</td>
+              <td className="patient-column">{entry.clinicReference}</td>
               <td><CaseWork items={entry.items} showType /></td>
               <td><CaseWork items={entry.items} /></td>
               <td><DueDate entry={entry} /></td>
               <td><Badge>{entry.status}</Badge></td>
-              {onDelete && <td><CaseRowActions entry={entry} onDelete={onDelete} onOpen={onOpen} /></td>}
+              {onCancelCase && <td><CaseRowActions entry={entry} onCancelCase={onCancelCase} onOpen={onOpen} /></td>}
             </tr>
           ))}
         </tbody>
@@ -70,13 +70,13 @@ export default function CaseList({ cases, onOpen, onDelete, fromDoctor }) {
           <li key={entry.number} className="case-card">
             {caseLink(entry)}
             <DueDate entry={entry} />
-            <div className="card-doctor">{entry.doctor}<span className="metadata">Patient: {entry.patientName}</span></div>
+            <div className="card-doctor">{entry.doctor}<span className="metadata">Ref: {entry.clinicReference}</span></div>
             <Badge>{entry.status}</Badge>
             <div className="card-work">
               <div><span className="metadata">Work type</span><CaseWork items={entry.items} showType /></div>
               <div><span className="metadata">Work requested</span><CaseWork items={entry.items} /></div>
             </div>
-            {onDelete && <CaseRowActions entry={entry} onDelete={onDelete} onOpen={onOpen} />}
+            {onCancelCase && <CaseRowActions entry={entry} onCancelCase={onCancelCase} onOpen={onOpen} />}
           </li>
         ))}
       </ul>

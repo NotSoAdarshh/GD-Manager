@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import AppShell from './components/AppShell'
 import CaseDetail from './components/CaseDetail'
 import CaseIntake from './components/CaseIntake'
@@ -7,15 +7,15 @@ import DoctorDirectory from './components/DoctorDirectory'
 import DoctorForm from './components/DoctorForm'
 import DoctorProfile from './components/DoctorProfile'
 import Register from './components/Register'
-import { sampleCases } from './sampleCases'
-import { describeCaseEdits } from './caseEdits'
 import { builtInWorkTypes } from './workTypes'
-import { getCaseHistory, getPrimaryCaseStep, nextCaseSteps } from './caseStatus'
+import { caseInput, doctorInput, loadCase, loadLab, rpc } from './labData'
+import { client } from './supabase'
+import Staff from './components/Staff'
 
-const sampleDoctors = [...new Map(sampleCases.map(({ doctor, clinic }) => [
-  doctor, { id: doctor, name: doctor, clinic },
-])).values()]
-const sampleLabDate = '2026-11-29'
+const emptyLab = { entries: [], doctors: [], clock: null }
+const primaryActions = {
+  Received: 'start_production', 'In production': 'mark_ready', Ready: 'deliver', 'On hold': 'resume',
+}
 
 const dashboardViews = new Map([
   ['open', 'Open'],
@@ -32,11 +32,19 @@ function doctorHref(id) {
   return `#doctor/${encodeURIComponent(id)}`
 }
 
-export default function App() {
-  const [entries, setEntries] = useState(() => sampleCases.map((entry) => ({ ...entry, doctorId: entry.doctor })))
+export default function App({ profile }) {
+  const [{ entries: caseEntries, doctors, clock }, setLab] = useState(emptyLab)
   const [customWorkTypes, setCustomWorkTypes] = useState([])
-  const workTypes = [...builtInWorkTypes, ...customWorkTypes]
-  const [doctors, setDoctors] = useState(sampleDoctors)
+  const workTypes = [...new Set([...builtInWorkTypes, ...caseEntries.flatMap(({ items }) => items.map(({ type }) => type)), ...customWorkTypes])]
+  const [loadError, setLoadError] = useState('')
+  const [actionError, setActionError] = useState('')
+  const [detailError, setDetailError] = useState('')
+  const [detail, setDetail] = useState(null)
+  const [busy, setBusy] = useState(false)
+  const activeAction = useRef(false)
+  const loadVersion = useRef(0)
+  const pending = useRef(new Map())
+  const owner = profile.role === 'owner'
   const [route, setRoute] = useState(() => window.location.hash)
   const [registerRequest, setRegisterRequest] = useState(() => ({
     view: dashboardRegisterView(window.location.hash), revision: 0,
@@ -45,8 +53,6 @@ export default function App() {
   const caseReturn = useRef(null)
   const doctorReturn = useRef(null)
   const detailTitle = useRef(null)
-  const registerSection = useRef(null)
-  const [deletedCaseNotice, setDeletedCaseNotice] = useState('')
   const profileTitle = useRef(null)
   const [path, query] = route.split('?')
   const params = new URLSearchParams(query)
@@ -56,15 +62,13 @@ export default function App() {
   const profileDoctor = doctors.find(({ id }) => path === doctorHref(id))
   const editingDoctor = doctors.find(({ id }) => path === `${doctorHref(id)}/edit`)
   const addingDoctor = path === '#doctors/new'
-  const caseEntries = entries.filter(({ deleted }) => !deleted).map((entry) => {
-    const doctor = doctors.find(({ id }) => id === entry.doctorId)
-    return doctor ? { ...entry, doctor: doctor.name, clinic: doctor.clinic } : entry
-  })
-  const selectedCase = caseEntries.find(({ number }) => path === `#case/${number}`)
-  const editingCase = caseEntries.find(({ number, status }) =>
-    intakePath === `#case/${number}/edit` && status !== 'Delivered' && status !== 'Cancelled',
-  )
-  const isIntake = intakePath === '#new-case' || Boolean(editingCase)
+  const caseNumber = /^#case\/(GD-\d+)(?:\/edit)?$/.exec(intakePath)?.[1] ?? params.get('remake')
+  const summary = caseEntries.find(({ number }) => number === caseNumber)
+  const currentCase = summary && detail?.id === summary.id ? { ...summary, ...detail.fields } : null
+  const selectedCase = path === `#case/${caseNumber}` ? currentCase : null
+  const editingCase = intakePath === `#case/${caseNumber}/edit` ? currentCase : null
+  const original = intakePath === '#new-case' && params.has('remake') ? currentCase : null
+  const isIntake = intakePath === '#new-case' && (!params.has('remake') || Boolean(original)) || Boolean(editingCase)
   const editReturnHref = editingCase && params.get('from') !== 'register'
     ? `#case/${editingCase.number}${query ? `?${query}` : ''}`
     : '#register'
@@ -72,15 +76,66 @@ export default function App() {
   const isDashboard = path === '#dashboard'
   const returnPath = params.get('from') === 'dashboard' ? '#dashboard' :
     referringProfile ? doctorHref(referringProfile.id) : '#register'
-  const profile = profileDoctor ?? referringProfile
+  const linkedDoctor = profileDoctor ?? referringProfile
   const isDirectory = path === '#doctors'
-  const isRegister = !isDashboard && !selectedCase && !isIntake && !profileDoctor && !isDirectory && !addingDoctor && !editingDoctor
+  const isStaff = owner && path === '#staff'
+  const isRegister = path === '' || path === '#register'
+  const caseId = summary?.id
+  const caseVersion = summary?.version
+
+  const refresh = useCallback(async () => {
+    const request = ++loadVersion.current
+    try {
+      const data = await loadLab()
+      if (request !== loadVersion.current) return
+      setLab(data)
+      setLoadError('')
+    } catch (failure) {
+      if (request !== loadVersion.current) return
+      if (failure.status === 403 || failure.code === 'PT403') {
+        setLab(emptyLab)
+        await client.auth.signOut({ scope: 'local' })
+      }
+      setLoadError('Lab records could not be loaded. Check your connection and try again.')
+    }
+  }, [])
+
+  useEffect(() => {
+    function onVisible() {
+      if (document.visibilityState === 'visible') refresh()
+    }
+    const initial = setTimeout(refresh)
+    window.addEventListener('focus', refresh)
+    window.addEventListener('online', refresh)
+    document.addEventListener('visibilitychange', onVisible)
+    return () => {
+      clearTimeout(initial)
+      loadVersion.current += 1
+      window.removeEventListener('focus', refresh)
+      window.removeEventListener('online', refresh)
+      document.removeEventListener('visibilitychange', onVisible)
+    }
+  }, [refresh])
+
+  useEffect(() => {
+    if (!caseId) return
+    let current = true
+    loadCase(caseId, doctors).then((fields) => {
+      if (!current) return
+      setDetail({ id: caseId, fields })
+      setDetailError('')
+    }).catch(() => {
+      if (current) setDetailError('Could not load the complete case. Refresh and try again.')
+    })
+    return () => { current = false }
+  }, [caseId, caseVersion, doctors])
 
   useEffect(() => {
     function handleNavigation() {
       const hash = window.location.hash
       const view = dashboardRegisterView(hash)
-      if (hash.split('?')[0] !== '#register') setDeletedCaseNotice('')
+      setActionError('')
+      setDetailError('')
       if (view) setRegisterRequest((previous) => ({ view, revision: previous.revision + 1 }))
       setRoute(hash)
     }
@@ -102,11 +157,10 @@ export default function App() {
         return
       }
     }
-    if (path === '#register' && deletedCaseNotice) registerSection.current?.focus()
     if (path === '#dashboard') dashboardTitle.current?.focus()
     if (path.startsWith('#case/')) detailTitle.current?.focus()
     if (path.startsWith('#doctor/')) profileTitle.current?.focus()
-  }, [path, deletedCaseNotice])
+  }, [path, selectedCase?.id])
 
   function rememberLink(event, ref, from) {
     if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
@@ -114,97 +168,107 @@ export default function App() {
     }
   }
 
-  function addDoctor(doctor) {
-    setDoctors((previous) => [...previous, doctor])
+  async function mutate(operation, payload) {
+    if (activeAction.current) throw new Error('Wait for the previous save to finish.')
+    activeAction.current = true
+    setBusy(true)
+    const fingerprint = JSON.stringify([operation, payload])
+    const requestId = pending.current.get(fingerprint) ?? crypto.randomUUID()
+    pending.current.set(fingerprint, requestId)
+    try {
+      const receipt = await rpc(operation, { ...payload, p_request_id: requestId })
+      pending.current.delete(fingerprint)
+      await refresh()
+      return receipt
+    } catch (failure) {
+      if (failure.status >= 400 && failure.status < 500) pending.current.delete(fingerprint)
+      if (failure.status === 409) await refresh()
+      throw failure
+    } finally {
+      activeAction.current = false
+      setBusy(false)
+    }
   }
 
-  function saveDirectoryDoctor(doctor) {
-    const saved = doctor.id ? doctor : { ...doctor, id: crypto.randomUUID() }
-    setDoctors((previous) => previous.some(({ id }) => id === saved.id) ?
-      previous.map((entry) => entry.id === saved.id ? saved : entry) : [...previous, saved])
+  async function addDoctor(doctor) {
+    if (doctor.id) return doctor
+    return mutate('save_doctor', doctorInput(doctor, false))
+  }
+
+  async function saveDirectoryDoctor(doctor) {
+    const saved = editingDoctor
+      ? await mutate('save_doctor', doctorInput(doctor, true))
+      : await addDoctor(doctor)
     window.location.hash = doctorHref(saved.id)
   }
 
-  function saveCase(draft) {
-    const nextNumber = Math.max(...entries.map(({ number }) => Number(number.slice(3)))) + 1
-    const number = `GD-${String(nextNumber).padStart(6, '0')}`
-    const doctor = doctors.find(({ id }) => id === draft.doctorId)
-    const urgency = draft.due < sampleLabDate ? 'Overdue' : draft.due === sampleLabDate ? 'Due today' : undefined
-    const at = new Date().toISOString()
-    setEntries((previous) => [...previous, {
-      ...draft, number, doctor: doctor.name, clinic: doctor.clinic, status: 'Received', urgency,
-      history: [{ status: 'Received', actor: 'Sample staff', at }],
-    }])
-    caseReturn.current = null
-    window.location.hash = `case/${number}`
+  async function saveCase(draft) {
+    const target = editingCase && { ...editingCase, version: draft.expectedVersion }
+    const remake = original && { ...original, version: draft.expectedVersion }
+    const receipt = await mutate('save_case', caseInput(draft, target, remake))
+    if (target) window.location.replace(editReturnHref)
+    else {
+      caseReturn.current = null
+      window.location.hash = `case/${receipt.gd_number}`
+    }
   }
 
-  function editCase(draft) {
-    const doctor = doctors.find(({ id }) => id === draft.doctorId)
-    const at = new Date().toISOString()
-    setEntries((previous) => previous.map((entry) => {
-      if (entry.number !== editingCase.number || entry.deleted) return entry
-      const updated = { ...draft, doctor: doctor.name, clinic: doctor.clinic }
-      const currentDoctor = doctors.find(({ id }) => id === entry.doctorId)
-      const changes = describeCaseEdits({ ...entry, doctor: currentDoctor?.name ?? entry.doctor, clinic: currentDoctor?.clinic ?? entry.clinic }, updated)
-      if (changes.length === 0 && draft.doctorId === entry.doctorId) return entry
-      const urgency = draft.due < sampleLabDate ? 'Overdue' : draft.due === sampleLabDate ? 'Due today' : undefined
-      const event = { title: 'Case edited', changes, actor: 'Sample staff', at }
-      return { ...entry, ...updated, urgency, history: [event, ...getCaseHistory(entry)] }
-    }))
-    window.location.replace(editReturnHref)
+  function transition(entry, action, reason) {
+    return mutate('transition_case', {
+      p_case_id: entry.id, p_expected_version: entry.version, p_action: action, p_reason: reason,
+    })
   }
 
-  function deleteCase(number) {
-    setEntries((previous) => previous.map((entry) => entry.number === number ? { ...entry, deleted: true } : entry))
-    caseReturn.current = null
-    setDeletedCaseNotice(`Case ${number} deleted.`)
-    window.location.replace('#register')
+  function changeCaseStatus(entry, reason) {
+    return transition(entry, reason === undefined ? primaryActions[entry.status] : 'hold', reason)
   }
 
-  function changeCaseStatus(number, expectedStatus, holdReason) {
-    const at = new Date().toISOString()
-    setEntries((previous) => previous.map((entry) => {
-      if (entry.number !== number || entry.status !== expectedStatus) return entry
-      const reason = holdReason?.trim()
-      const placingHold = holdReason !== undefined
-      const status = placingHold
-        ? (reason && nextCaseSteps[entry.status] ? 'On hold' : undefined)
-        : getPrimaryCaseStep(entry)?.status
-      if (!status) return entry
-      const event = { status, previousStatus: entry.status, actor: 'Sample staff', at, reason }
-      return {
-        ...entry,
-        status,
-        heldFromStatus: placingHold ? entry.status : undefined,
-        holdReason: reason,
-        urgency: status === 'Delivered' ? undefined : entry.urgency,
-        history: [event, ...getCaseHistory(entry)],
-      }
-    }))
+  async function signOut() {
+    const { error } = await client.auth.signOut({ scope: 'local' })
+    if (error) setActionError('Could not sign out. Check your connection and try again.')
+    else window.location.replace('/login')
   }
 
   return (
-    <AppShell isForm={isIntake || addingDoctor || Boolean(editingDoctor)}
-      section={isDashboard ? 'dashboard' : isDirectory || profile || addingDoctor || editingDoctor ? 'doctors' : 'register'}>
+    <AppShell isForm={isIntake || addingDoctor || Boolean(editingDoctor)} owner={owner}
+      section={isStaff ? 'staff' : isDashboard ? 'dashboard' : isDirectory || profileDoctor || addingDoctor || editingDoctor ? 'doctors' : 'register'}>
+      <div className="page-heading mb-4">
+        <span className="metadata">{profile.display_name}{profile.dataset === 'sample' ? ' · Sample data' : ''}</span>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" onClick={refresh}>Refresh</button>
+          <button type="button" onClick={signOut}>Sign out</button>
+        </div>
+      </div>
+      {loadError && <p role="alert">{loadError}</p>}
+      {actionError && <p role="alert">{actionError}</p>}
+      {detailError && caseId && <p role="alert">{detailError}</p>}
+      {!clock ? <p role="status">{loadError ? 'Lab records unavailable.' : 'Loading lab records…'}</p> : <>
+      {!isRegister && !isDashboard && !isDirectory && !isStaff && !isIntake && !addingDoctor &&
+        !editingDoctor && !profileDoctor && !selectedCase && <p role="status">{caseId && !currentCase ? 'Loading case…' : 'This page or record is unavailable.'}</p>}
+      {isStaff && <Staff profile={profile} clock={clock} onMutate={mutate} />}
+
       {isDashboard && <Dashboard entries={caseEntries} titleRef={dashboardTitle}
         onOpenCase={(event) => rememberLink(event, caseReturn, '#dashboard')} />}
-      <section ref={registerSection} tabIndex={-1} hidden={!isRegister} aria-label="Case register">
-        {deletedCaseNotice && isRegister && <p role="status" className="metadata">{deletedCaseNotice}</p>}
-        <Register key={registerRequest.revision} initialView={registerRequest.view} entries={caseEntries} workTypes={workTypes} onDelete={deleteCase} onOpen={(event) => rememberLink(event, caseReturn, '#register')} />
+      <section tabIndex={-1} hidden={!isRegister} aria-label="Case register">
+        <Register key={registerRequest.revision} initialView={registerRequest.view} entries={caseEntries} workTypes={workTypes} onCancelCase={(entry, reason) => transition(entry, 'cancel', reason)} onOpen={(event) => rememberLink(event, caseReturn, '#register')} />
       </section>
       <section hidden={!isDirectory} aria-label="Doctor directory">
         <DoctorDirectory doctors={doctors} onOpen={(event) => rememberLink(event, doctorReturn, '#doctors')} />
       </section>
       {isIntake && (
-        <CaseIntake key={editingCase?.number ?? "new-case"} entry={editingCase} backHref={editReturnHref}
-          formHref={`${intakePath}${query ? `?${query}` : ""}`} addingDoctor={addingInline} doctors={doctors.filter(({ id, active }) => active !== false || id === editingCase?.doctorId)}
-          initialDoctorId={initialDoctor?.id} receivedDefault={sampleLabDate}
-          workTypes={workTypes} onAddWorkType={(type) => setCustomWorkTypes((previous) => [...previous, type])} onAddDoctor={addDoctor} onSave={editingCase ? editCase : saveCase} />
+        <CaseIntake key={editingCase?.number ?? "new-case"} entry={editingCase} original={original} backHref={editReturnHref}
+          formHref={`${intakePath}${query ? `?${query}` : ""}`} addingDoctor={addingInline} doctors={doctors.filter(({ id, active }) => active !== false || id === (original ?? editingCase)?.doctorId)}
+          initialDoctorId={initialDoctor?.id} receivedDefault={clock.today}
+          workTypes={workTypes} onAddWorkType={(type) => setCustomWorkTypes((previous) => [...previous, type])} onAddDoctor={addDoctor} onSave={saveCase} />
       )}
-      {profile && (
-        <DoctorProfile key={profile.id} doctor={profile} entries={caseEntries} hidden={Boolean(selectedCase)}
-          titleRef={profileTitle} onOpenCase={(event) => rememberLink(event, caseReturn, doctorHref(profile.id))} />
+      {linkedDoctor && (
+        <DoctorProfile key={linkedDoctor.id} doctor={linkedDoctor} entries={caseEntries} hidden={Boolean(selectedCase)}
+          titleRef={profileTitle} onToggleActive={owner && profileDoctor ? async () => {
+            setActionError('')
+            try {
+              await mutate('set_doctor_active', { p_doctor_id: profileDoctor.id, p_expected_version: profileDoctor.version, p_active: !profileDoctor.active })
+            } catch (failure) { setActionError(failure.message) }
+          } : undefined} busy={busy} onOpenCase={(event) => rememberLink(event, caseReturn, doctorHref(linkedDoctor.id))} />
       )}
       {(addingDoctor || editingDoctor) && (
         <DoctorForm key={path} doctors={doctors} doctor={editingDoctor} onSave={saveDirectoryDoctor}
@@ -212,7 +276,11 @@ export default function App() {
           backLabel={editingDoctor ? 'Back to doctor profile' : 'Back to Doctors'} />
       )}
       {selectedCase && <CaseDetail key={selectedCase.number} entry={selectedCase} detailTitle={detailTitle} backHref={returnPath} editHref={`${path}/edit${query ? `?${query}` : ""}`}
-        onDelete={deleteCase} onStatusChange={changeCaseStatus} />}
+        onCancelCase={(entry, reason) => transition(entry, 'cancel', reason)} onStatusChange={changeCaseStatus} onTransition={transition} timezone={clock.timezone} owner={owner} busy={busy}
+        related={caseEntries.filter((entry) => entry.originalId === selectedCase.id || entry.id === selectedCase.originalId)}
+        onNote={(entry, note) => mutate('add_case_note', { p_case_id: entry.id, p_note: note })} />}
+      </>}
+
     </AppShell>
   )
 }

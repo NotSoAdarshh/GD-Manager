@@ -14,31 +14,36 @@ function newItem(id) {
   return { id, type: '', quantity: '1', description: '', teeth: {}, material: '', shade: '', instructions: '' }
 }
 
-export default function CaseIntake({ entry, formHref, backHref, addingDoctor, doctors, initialDoctorId, receivedDefault, workTypes, onAddWorkType, onAddDoctor, onSave }) {
+export default function CaseIntake({ entry, original, formHref, backHref, addingDoctor, doctors, initialDoctorId, receivedDefault, workTypes, onAddWorkType, onAddDoctor, onSave }) {
   const [draft, setDraft] = useState(() => entry ? {
-    doctorId: entry.doctorId, patientName: entry.patientName, received: entry.received ?? '',
+    doctorId: entry.doctorId, clinicReference: entry.clinicReference, received: entry.received ?? '',
+    expectedVersion: entry.version,
     due: entry.due, instructions: entry.instructions ?? '',
     items: entry.items.map((item) => ({ ...newItem(item.id), ...item })),
   } : {
-    doctorId: initialDoctorId ?? '', patientName: '', received: receivedDefault, due: '', instructions: '', items: [newItem(0)],
+    doctorId: original?.doctorId ?? initialDoctorId ?? '', clinicReference: original?.clinicReference ?? '',
+    expectedVersion: original?.version, received: receivedDefault, due: '', instructions: '', items: [newItem(0)],
   })
   const doctorField = useRef(null)
-  const nextItem = useRef(Math.max(0, ...(entry?.items ?? []).map(({ id }) => id)) + 1)
   const pendingItem = useRef(null)
   const workTypeDialog = useRef(null)
   const workTypeItem = useRef(null)
   const openedDoctor = useRef(false)
   const submitted = useRef(false)
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
   const selectedDoctor = doctors.find(({ id }) => id === draft.doctorId)
+  const fixedDoctor = Boolean(original || entry?.originalId)
+  const unavailable = ['Delivered', 'Cancelled'].includes(entry?.status) || (original && original.status !== 'Delivered')
 
   useEffect(() => {
     if (addingDoctor) {
       window.scrollTo(0, 0)
     } else if (openedDoctor.current) {
-      doctorField.current.focus()
+      doctorField.current?.focus()
       openedDoctor.current = false
     } else {
-      doctorField.current.focus()
+      doctorField.current?.focus()
     }
   }, [addingDoctor])
 
@@ -71,12 +76,12 @@ export default function CaseIntake({ entry, formHref, backHref, addingDoctor, do
   }
 
   function addItem() {
-    const id = nextItem.current++
+    const id = crypto.randomUUID()
     pendingItem.current = id
     setDraft((previous) => ({ ...previous, items: [...previous.items, newItem(id)] }))
   }
 
-  const title = entry ? 'Edit case' : 'New case'
+  const title = entry ? 'Edit case' : original ? 'New remake' : 'New case'
   const [formPath, formQuery] = formHref.split('?')
   const inlineHref = `${formPath}/add-doctor${formQuery ? `?${formQuery}` : ''}`
 
@@ -89,29 +94,33 @@ export default function CaseIntake({ entry, formHref, backHref, addingDoctor, do
     }
   }
 
-  function selectDoctor(doctor) {
-    if (!doctor.id) {
-      doctor = { ...doctor, id: crypto.randomUUID() }
-      onAddDoctor(doctor)
-    }
-    update('doctorId', doctor.id)
+  async function selectDoctor(doctor) {
+    const saved = await onAddDoctor(doctor)
+    update('doctorId', saved.id)
     closeDoctor()
   }
 
-  function submit(event) {
+  async function submit(event) {
     event.preventDefault()
-    if (submitted.current) return
+    if (submitted.current || unavailable) return
     submitted.current = true
-    onSave({
-      ...draft,
-      patientName: draft.patientName.trim(),
-      items: draft.items.map((item) => ({
-        ...item,
-        quantity: Number(item.quantity),
-        description: item.description.trim(),
-        teeth: Object.fromEntries(Object.entries(item.teeth).map(([quadrant, numbers]) => [quadrant, numbers.trim()])),
-      })),
-    })
+    setSaving(true)
+    setError('')
+    try {
+      await onSave({
+        ...draft,
+        clinicReference: draft.clinicReference.trim(),
+        items: draft.items.map((item) => ({
+          ...item, quantity: Number(item.quantity), description: item.description.trim(),
+          teeth: Object.fromEntries(Object.entries(item.teeth).map(([quadrant, numbers]) => [quadrant, String(numbers ?? '').trim()])),
+        })),
+      })
+    } catch (failure) {
+      setError(failure.message)
+    } finally {
+      submitted.current = false
+      setSaving(false)
+    }
   }
 
   if (addingDoctor) return <DoctorForm doctors={doctors} onSave={selectDoctor} onCancel={closeDoctor} backLabel={`Back to ${title}`} />
@@ -121,21 +130,21 @@ export default function CaseIntake({ entry, formHref, backHref, addingDoctor, do
       <form className="intake" onSubmit={submit}>
         <a className="back-link" href={backHref}>{backHref === "#register" ? "Back to Register" : "Back to case"}</a>
         <h1>{title}</h1>
-        <p>Sample cases are kept until this page is refreshed.</p>
+        {original && <p>Remake of {original.number}</p>}
         <section className="intake-group" aria-labelledby="intake-doctor">
           <div className="page-heading">
             <h2 id="intake-doctor">Doctor</h2>
-            <a className="secondary-action" href={inlineHref} onClick={() => { openedDoctor.current = true }}>Add doctor</a>
+            {!fixedDoctor && <a className="secondary-action" href={inlineHref} onClick={() => { openedDoctor.current = true }}>Add doctor</a>}
           </div>
-          <label className="field">Referring doctor
-            <select ref={doctorField} required value={draft.doctorId} onChange={(event) => update('doctorId', event.target.value)}>
+          <label className="field"><span id="referring-doctor-label">Referring doctor</span>
+            <select ref={doctorField} aria-labelledby="referring-doctor-label" required disabled={fixedDoctor} value={draft.doctorId} onChange={(event) => update('doctorId', event.target.value)}>
               <option value="">Select a doctor</option>
               {doctors.map(({ id, name, clinic }) => <option key={id} value={id}>{name} · {clinic}</option>)}
             </select>
           </label>
           {selectedDoctor && <span className="doctor-selection">{selectedDoctor.name} · {selectedDoctor.clinic}</span>}
           {doctors.length === 0 && <p role="status">No registered doctors available. Add a doctor to continue.</p>}
-          <TextField label="Patient name" required pattern=".*\S.*" value={draft.patientName} onChange={(value) => update('patientName', value)} />
+          <TextField label="Clinic reference" required pattern=".*\S.*" value={draft.clinicReference} onChange={(value) => update('clinicReference', value)} />
         </section>
         <section className="intake-group" aria-labelledby="intake-work">
           <h2 id="intake-work">Work requested</h2>
@@ -143,8 +152,8 @@ export default function CaseIntake({ entry, formHref, backHref, addingDoctor, do
             <fieldset className="work-item" key={item.id}>
               <legend>Work item {index + 1}</legend>
               <div className="work-fields">
-                <label className="field">Work type
-                  <select id={`work-type-${item.id}`} required value={item.type} onChange={(event) => updateItem(item.id, 'type', event.target.value)}>
+                <label className="field"><span id={`work-type-label-${item.id}`}>Work type</span>
+                  <select id={`work-type-${item.id}`} aria-labelledby={`work-type-label-${item.id}`} required value={item.type} onChange={(event) => updateItem(item.id, 'type', event.target.value)}>
                     <option value="">Select work type</option>
                     {workTypes.map((type) => <option key={type}>{type}</option>)}
                   </select>
@@ -184,7 +193,11 @@ export default function CaseIntake({ entry, formHref, backHref, addingDoctor, do
             <TextField label="Due date" type="date" required min={draft.received} value={draft.due} onChange={(value) => update('due', value)} />
           </div>
         </section>
-        <div className="intake-actions"><button type="submit" className="primary-action">{entry ? "Save changes" : "Save case"}</button></div>
+        {error && <p role="alert">{error}</p>}
+        {unavailable && <p role="status">The case’s current status prevents this save.</p>}
+        <div className="intake-actions"><button type="submit" disabled={saving || unavailable} className="primary-action">
+          {saving ? 'Saving…' : entry ? 'Save changes' : 'Save case'}
+        </button></div>
       </form>
       <CustomWorkTypeDialog dialogRef={workTypeDialog} workTypes={workTypes} onAdd={addWorkType} />
     </>

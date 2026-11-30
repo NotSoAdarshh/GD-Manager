@@ -6,6 +6,9 @@ const blankDoctor = { name: '', clinic: '', phone: '', email: '' }
 
 export default function DoctorForm({ doctors, doctor, onSave, onCancel, backLabel }) {
   const [draft, setDraft] = useState(() => ({ ...blankDoctor, ...doctor }))
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
+  const submitted = useRef(false)
   const nameInput = useRef(null)
   useEffect(() => { nameInput.current.focus() }, [])
   const name = draft.name.trim()
@@ -15,10 +18,25 @@ export default function DoctorForm({ doctors, doctor, onSave, onCancel, backLabe
     (doctor.name.toLowerCase().includes(name.toLowerCase()) || name.toLowerCase().includes(doctor.name.toLowerCase())),
   ) : []
 
+  async function submitDoctor(values) {
+    if (submitted.current) return
+    submitted.current = true
+    setSaving(true)
+    setError('')
+    try {
+      await onSave(values)
+    } catch (failure) {
+      setError(failure.message)
+    } finally {
+      submitted.current = false
+      setSaving(false)
+    }
+  }
+
   function saveDoctor(event) {
     event.preventDefault()
     if (!event.currentTarget.reportValidity()) return
-    onSave({ ...doctor, name, clinic, phone: draft.phone.trim(), email: draft.email.trim() })
+    submitDoctor({ ...doctor, version: draft.version, name, clinic, phone: draft.phone.trim(), email: draft.email.trim() })
   }
 
   return (
@@ -35,12 +53,13 @@ export default function DoctorForm({ doctors, doctor, onSave, onCancel, backLabe
         {matches.length > 0 && (
           <div className="sample-banner">
             <p>Similar doctors at this clinic</p>
-            {matches.map((match) => doctor ? <span className="metadata" key={match.id}>{match.name} · {match.clinic}</span> : <button key={match.id} type="button" onClick={() => onSave(match)}>{match.name} · {match.clinic}</button>)}
+            {matches.map((match) => doctor || !match.active ? <span className="metadata" key={match.id}>{match.name} · {match.clinic}</span> : <button key={match.id} type="button" disabled={saving} onClick={() => submitDoctor(match)}>{match.name} · {match.clinic}</button>)}
           </div>
         )}
       </div>
+      {error && <p role="alert">{error}</p>}
       <div className="intake-actions">
-        <button type="submit" className="primary-action">{!doctor && matches.length ? 'Save doctor as new' : 'Save doctor'}</button>
+        <button type="submit" disabled={saving} className="primary-action">{saving ? 'Saving…' : !doctor && matches.length ? 'Save doctor as new' : 'Save doctor'}</button>
       </div>
     </form>
   )

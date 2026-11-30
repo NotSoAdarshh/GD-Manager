@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import CaseList from './CaseList'
 
-export default function DoctorProfile({ doctor, entries, onOpenCase, titleRef, hidden }) {
+export default function DoctorProfile({ doctor, entries, onOpenCase, titleRef, hidden, onToggleActive, busy }) {
   const [showPast, setShowPast] = useState(false)
   const profileHref = `#doctor/${encodeURIComponent(doctor.id)}`
   const cases = entries.filter(({ doctorId, status }) =>
@@ -21,6 +21,9 @@ export default function DoctorProfile({ doctor, entries, onOpenCase, titleRef, h
         <div><dt>Email</dt><dd>{doctor.email ? <a href={`mailto:${doctor.email}`}>{doctor.email}</a> : 'No email on file'}</dd></div>
       </dl>
       <a className="secondary-action" href={`${profileHref}/edit`}>Edit doctor</a>
+      {onToggleActive && <button type="button" disabled={busy} onClick={onToggleActive}>
+        {doctor.active ? 'Deactivate doctor' : 'Reactivate doctor'}
+      </button>}
       <div className="toolbar">
         <h2>Cases</h2>
         <div className="quick-filters" role="group" aria-label="Doctor case views">

@@ -1,21 +1,33 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { getPrimaryCaseStep } from '../caseStatus'
 
-export default function CaseStatusAction({ entry, onStatusChange, statusRef }) {
+export default function CaseStatusAction({ entry, onStatusChange, statusRef, busy }) {
   const dialog = useRef(null)
   const holdDialog = useRef(null)
+  const confirmedCase = useRef(null)
+  const [error, setError] = useState('')
   const step = getPrimaryCaseStep(entry)
   if (!step) return null
 
-  function changeStatus(reason) {
+  async function changeStatus(target, reason) {
     statusRef.current.focus()
-    onStatusChange(entry.number, entry.status, reason)
+    setError('')
+    try {
+      await onStatusChange(target, reason)
+    } catch (failure) {
+      setError(failure.message)
+    }
+  }
+
+  function confirm(dialogRef) {
+    confirmedCase.current = entry
+    dialogRef.current.showModal()
   }
 
   function confirmDelivery(event) {
     event.preventDefault()
     dialog.current.close()
-    changeStatus()
+    changeStatus(confirmedCase.current)
   }
 
   function confirmHold(event) {
@@ -28,18 +40,18 @@ export default function CaseStatusAction({ entry, onStatusChange, statusRef }) {
       return
     }
     holdDialog.current.close()
-    changeStatus(reason)
+    changeStatus(confirmedCase.current, reason)
   }
 
   return (
     <>
-      <button type="button" className="primary-action"
-        onClick={step.status === 'Delivered' ? () => dialog.current.showModal() : () => changeStatus()}>
+      <button type="button" className="primary-action" disabled={busy}
+        onClick={step.status === 'Delivered' ? () => confirm(dialog) : () => changeStatus(entry)}>
         {step.label}
       </button>
       {entry.status !== 'On hold' && (
         <>
-          <button type="button" onClick={() => holdDialog.current.showModal()}>Place on hold</button>
+          <button type="button" disabled={busy} onClick={() => confirm(holdDialog)}>Place on hold</button>
           <dialog ref={holdDialog} className="case-status-dialog" aria-labelledby="hold-title"
             onClose={(event) => event.currentTarget.querySelector('form').reset()}>
             <form onSubmit={confirmHold}>
@@ -56,6 +68,7 @@ export default function CaseStatusAction({ entry, onStatusChange, statusRef }) {
           </dialog>
         </>
       )}
+      {error && <p role="alert">{error}</p>}
       {step.status === 'Delivered' && (
         <dialog ref={dialog} className="case-status-dialog" aria-labelledby="delivery-title" aria-describedby="delivery-description">
           <form onSubmit={confirmDelivery}>
