@@ -208,4 +208,6 @@ Run these checks against the sample dataset. Verify both what staff see and the 
 
 **Automatic lab refresh implemented locally.** Open sessions refresh when a case or doctor is added in their dataset. Migration `20261130000900_realtime_lab_inserts.sql` enables delivery of those database changes.
 
+**Realtime refresh latency reduced locally.** Doctor and case inserts update the visible list on receipt. New cases display their work items when the targeted read finishes. A background refresh reconciles the remaining data.
+
 **Next session.** Apply the Realtime migration before publishing the frontend and verify cross-session refresh. Verify staff approval in the live owner's Staff panel. Direct Supabase sign-up still uses email confirmation. Repeat the remaining hosted acceptance checks and validate the intake fields against one anonymized slip.

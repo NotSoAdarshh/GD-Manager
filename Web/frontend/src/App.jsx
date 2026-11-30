@@ -8,7 +8,7 @@ import DoctorForm from './components/DoctorForm'
 import DoctorProfile from './components/DoctorProfile'
 import Register from './components/Register'
 import { builtInWorkTypes } from './workTypes'
-import { caseInput, doctorInput, loadCase, loadLab, rpc } from './labData'
+import { caseInput, doctorInput, loadCase, loadLab, loadRegisterEntry, mapDoctor, mapInsertedCase, rpc } from './labData'
 import { client } from './supabase'
 import Staff from './components/Staff'
 
@@ -121,7 +121,7 @@ export default function App({ profile }) {
   useEffect(() => {
     let pendingRefresh
     let active = true
-    function refreshAfterInsert() {
+    function reconcile() {
       if (active && pendingRefresh === undefined) {
         pendingRefresh = setTimeout(() => {
           pendingRefresh = undefined
@@ -132,12 +132,37 @@ export default function App({ profile }) {
 
     const filter = `dataset=eq.${profile.dataset}`
     const channel = client.channel(`lab-inserts:${crypto.randomUUID()}`)
-    for (const table of ['cases', 'doctors']) {
-      channel.on('postgres_changes', { event: 'INSERT', schema: 'public', table, filter }, refreshAfterInsert)
-    }
+    channel.on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'doctors', filter }, ({ new: doctor }) => {
+      if (!active) return
+      setLab((previous) => !previous.clock || previous.doctors.some(({ id }) => id === doctor.id) ? previous : {
+        ...previous,
+        doctors: [...previous.doctors, mapDoctor(doctor)].sort((left, right) => left.name.localeCompare(right.name)),
+      })
+      reconcile()
+    })
+    channel.on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'cases', filter }, ({ new: row }) => {
+      if (!active) return
+      const { id } = row
+      setLab((previous) => !previous.clock || previous.entries.some((entry) => entry.id === id) ? previous : {
+        ...previous,
+        entries: [...previous.entries, mapInsertedCase({
+          ...row, doctor: previous.doctors.find((doctor) => doctor.id === row.doctor_id),
+        }, previous.clock.today)],
+      })
+      loadRegisterEntry(id).then((row) => {
+        if (!active) return
+        setLab((previous) => !previous.clock ? previous : {
+          ...previous,
+          entries: previous.entries.some((entry) => entry.id === id)
+            ? previous.entries.map((entry) => entry.id === id && entry.workPending
+              ? mapInsertedCase(row, previous.clock.today) : entry)
+            : [...previous.entries, mapInsertedCase(row, previous.clock.today)],
+        })
+      }).catch(() => {}).finally(reconcile)
+    })
     channel.subscribe((status) => {
       // Refresh after subscribing or reconnecting to catch inserts missed while disconnected.
-      if (status === 'SUBSCRIBED') refreshAfterInsert()
+      if (status === 'SUBSCRIBED') reconcile()
     })
 
     return () => {

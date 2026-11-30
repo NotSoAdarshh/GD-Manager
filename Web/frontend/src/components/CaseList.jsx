@@ -3,7 +3,8 @@ import { Badge, DueDate } from './CaseDisplay'
 import CancelCase from './CancelCase'
 import ToothChart from './ToothChart'
 
-function CaseWork({ items, showType = false }) {
+function CaseWork({ items, pending, showType = false }) {
+  if (pending) return <span className="metadata">Loading…</span>
   return (
     <ol className={`work-summary${items.length > 1 ? ' work-summary--numbered' : ''}`}>
       {items.map((item) => (
@@ -56,8 +57,8 @@ export default function CaseList({ cases, onOpen, onCancelCase, fromDoctor }) {
               <th scope="row">{caseLink(entry)}<span className="tablet-patient">Ref: {entry.clinicReference}</span></th>
               <td>{entry.doctor}<span className="metadata">{entry.clinic}</span></td>
               <td className="patient-column">{entry.clinicReference}</td>
-              <td><CaseWork items={entry.items} showType /></td>
-              <td><CaseWork items={entry.items} /></td>
+              <td><CaseWork items={entry.items} pending={entry.workPending} showType /></td>
+              <td><CaseWork items={entry.items} pending={entry.workPending} /></td>
               <td><DueDate entry={entry} /></td>
               <td><Badge>{entry.status}</Badge></td>
               {onCancelCase && <td><CaseRowActions entry={entry} onCancelCase={onCancelCase} onOpen={onOpen} /></td>}
@@ -73,8 +74,8 @@ export default function CaseList({ cases, onOpen, onCancelCase, fromDoctor }) {
             <div className="card-doctor">{entry.doctor}<span className="metadata">Ref: {entry.clinicReference}</span></div>
             <Badge>{entry.status}</Badge>
             <div className="card-work">
-              <div><span className="metadata">Work type</span><CaseWork items={entry.items} showType /></div>
-              <div><span className="metadata">Work requested</span><CaseWork items={entry.items} /></div>
+              <div><span className="metadata">Work type</span><CaseWork items={entry.items} pending={entry.workPending} showType /></div>
+              <div><span className="metadata">Work requested</span><CaseWork items={entry.items} pending={entry.workPending} /></div>
             </div>
             {onCancelCase && <CaseRowActions entry={entry} onCancelCase={onCancelCase} onOpen={onOpen} />}
           </li>

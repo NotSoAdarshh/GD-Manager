@@ -40,6 +40,40 @@ function mapItem(row) {
   }
 }
 
+export function mapDoctor(doctor) {
+  return { ...doctor, phone: doctor.phone ?? '', email: doctor.email ?? '' }
+}
+
+function mapRegisterEntry(row) {
+  return {
+    id: row.id, version: row.version, number: row.gd_number, doctorId: row.doctor_id, doctor: row.doctor_name,
+    clinic: row.clinic, clinicReference: row.clinic_reference, received: row.received_on, due: row.due_on,
+    status: statusLabel[row.status], originalId: row.original_case_id,
+    urgency: { overdue: 'Overdue', due_today: 'Due today' }[row.urgency],
+    items: (row.work_summary ?? []).map(mapItem),
+  }
+}
+
+export function loadRegisterEntry(id) {
+  return read(client.from('cases')
+    .select('id, version, gd_number, doctor_id, doctor:doctors(name, clinic), clinic_reference, received_on, due_on, status, original_case_id, work_items(*)')
+    .eq('id', id).order('position', { referencedTable: 'work_items' }).single())
+}
+
+export function mapInsertedCase(row, today) {
+  const open = row.status !== 'delivered' && row.status !== 'cancelled'
+  const urgency = open && row.due_on <= today ? (row.due_on < today ? 'overdue' : 'due_today') : undefined
+  const entry = mapRegisterEntry({
+    ...row,
+    gd_number: row.gd_number ?? `GD-${String(row.case_number).padStart(6, '0')}`,
+    doctor_name: row.doctor?.name ?? '',
+    clinic: row.doctor?.clinic ?? '',
+    work_summary: row.work_items,
+    urgency,
+  })
+  return { ...entry, workPending: row.work_items === undefined }
+}
+
 export async function loadLab() {
   const [cases, doctors, [clock], settings] = await Promise.all([
     pages((args) => rpc('list_register', { p_view: 'all', ...args }),
@@ -51,14 +85,8 @@ export async function loadLab() {
   if (!clock || !settings) throw Object.assign(new Error('Your lab access could not be verified. Lab settings may not be provisioned for this dataset.'), { status: 403 })
   return {
     clock: { ...clock, version: settings.version },
-    doctors: doctors.map((doctor) => ({ ...doctor, phone: doctor.phone ?? '', email: doctor.email ?? '' })),
-    entries: cases.map((row) => ({
-      id: row.id, version: row.version, number: row.gd_number, doctorId: row.doctor_id, doctor: row.doctor_name,
-      clinic: row.clinic, clinicReference: row.clinic_reference, received: row.received_on, due: row.due_on,
-      status: statusLabel[row.status], originalId: row.original_case_id,
-      urgency: { overdue: 'Overdue', due_today: 'Due today' }[row.urgency],
-      items: (row.work_summary ?? []).map(mapItem),
-    })),
+    doctors: doctors.map(mapDoctor),
+    entries: cases.map(mapRegisterEntry),
   }
 }
 
