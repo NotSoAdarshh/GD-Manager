@@ -202,4 +202,10 @@ Run these checks against the sample dataset. Verify both what staff see and the 
 
 **Sign-up without confirmation email implemented locally.** Account creation uses a dedicated Supabase function that creates new accounts without sending email or granting staff access. Owner approval is still required. Keep Supabase's built-in email confirmation setting enabled to protect existing unconfirmed and invited accounts.
 
-**Next session.** Deploy `create-applicant`, publish the updated frontend, then disable direct Supabase sign-up. Verify the new sign-up and staff approval flow with a test account. Deploy the updated `invite-staff` function and repeat the remaining hosted acceptance checks. Validate the intake fields against one anonymized slip.
+**Production no-email sign-up endpoint deployed.** The live frontend calls `create-applicant`. The deployed function accepts requests from the web app and rejects invalid input. Successful account creation and staff approval still need a hosted test account.
+
+**Production live owner provisioned.** The designated owner moved from sample to live with the existing account. Live settings were initialized with the sample timezone, Asia/Kolkata. One staff access request was pending after the move.
+
+**Automatic lab refresh implemented locally.** Open sessions refresh when a case or doctor is added in their dataset. Migration `20261130000900_realtime_lab_inserts.sql` enables delivery of those database changes.
+
+**Next session.** Apply the Realtime migration before publishing the frontend and verify cross-session refresh. Verify staff approval in the live owner's Staff panel. Direct Supabase sign-up still uses email confirmation. Repeat the remaining hosted acceptance checks and validate the intake fields against one anonymized slip.

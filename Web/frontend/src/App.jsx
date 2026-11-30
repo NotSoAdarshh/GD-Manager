@@ -119,6 +119,35 @@ export default function App({ profile }) {
   }, [refresh])
 
   useEffect(() => {
+    let pendingRefresh
+    let active = true
+    function refreshAfterInsert() {
+      if (active && pendingRefresh === undefined) {
+        pendingRefresh = setTimeout(() => {
+          pendingRefresh = undefined
+          refresh()
+        }, 100)
+      }
+    }
+
+    const filter = `dataset=eq.${profile.dataset}`
+    const channel = client.channel(`lab-inserts:${crypto.randomUUID()}`)
+    for (const table of ['cases', 'doctors']) {
+      channel.on('postgres_changes', { event: 'INSERT', schema: 'public', table, filter }, refreshAfterInsert)
+    }
+    channel.subscribe((status) => {
+      // Refresh after subscribing or reconnecting to catch inserts missed while disconnected.
+      if (status === 'SUBSCRIBED') refreshAfterInsert()
+    })
+
+    return () => {
+      active = false
+      clearTimeout(pendingRefresh)
+      void client.removeChannel(channel)
+    }
+  }, [profile.dataset, refresh])
+
+  useEffect(() => {
     if (!caseId) return
     let current = true
     loadCase(caseId, doctors).then((fields) => {
