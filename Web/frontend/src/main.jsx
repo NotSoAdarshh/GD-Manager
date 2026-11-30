@@ -1,10 +1,20 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
-import App from './App.jsx'
+import LabAccess from './LabAccess.jsx'
+import Auth from './Auth.jsx'
+
+const path = window.location.pathname.replace(/\/$/, '')
+const authPages = new Map([
+  ['/login', 'login'],
+  ['/signup', 'invite'],
+  ['/auth/invite', 'invite'],
+  ['/auth/recovery', 'recovery'],
+])
+const authPage = authPages.get(path)
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <App />
+    {authPage ? <Auth page={authPage} /> : <LabAccess />}
   </StrictMode>,
 )
