@@ -45,9 +45,12 @@ export default function Auth({ page, accessError }) {
       } else if (signup) {
         const password = fields.get('password')
         if (password !== fields.get('confirm')) throw new Error('The passwords don’t match.')
-        const { error } = await client.auth.signUp({ email: fields.get('email').trim(), password })
+        const email = fields.get('email').trim()
+        const { error } = await client.functions.invoke('create-applicant', { body: { email, password } })
         if (error) throw new Error('Could not create an account. Check your details and try again, or sign in if you already have an account.')
-        setDone('Check your email for a confirmation link. After confirming your email, sign in to request staff access.')
+        const { error: signInError } = await client.auth.signInWithPassword({ email, password })
+        if (signInError) setDone('Your account is ready. Sign in to request staff access.')
+        else openWorkspace()
       } else if (reset) {
         const { error } = await client.auth.resetPasswordForEmail(fields.get('email').trim(), {
           redirectTo: new URL('/auth/recovery', window.location.origin).href,

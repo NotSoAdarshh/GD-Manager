@@ -198,4 +198,8 @@ Run these checks against the sample dataset. Verify both what staff see and the 
 
 **30 November 2026 · Staff access requests implemented locally.** People can create an account, confirm their email, and request staff access. Live lab owners approve or reject requests in Staff and settings. Approval creates a live staff profile. Sample provisioning still uses invitations.
 
-**Next session.** Apply migration `20261130000800_staff_access_requests.sql` before enabling hosted email sign-up. Keep email confirmation enabled and verify hosted email delivery before publishing the updated frontend. Verify hosted sign-in with a sample account, deploy the updated `invite-staff` function, and repeat the hosted acceptance checks. Validate the intake fields against one anonymized slip.
+**Production staff access requests enabled.** Migration `20261130000800_staff_access_requests.sql` is applied, and public email sign-up is enabled with email confirmation still required. The hosted request function rejects signed-out calls.
+
+**Sign-up without confirmation email implemented locally.** Account creation uses a dedicated Supabase function that creates new accounts without sending email or granting staff access. Owner approval is still required. Keep Supabase's built-in email confirmation setting enabled to protect existing unconfirmed and invited accounts.
+
+**Next session.** Deploy `create-applicant`, publish the updated frontend, then disable direct Supabase sign-up. Verify the new sign-up and staff approval flow with a test account. Deploy the updated `invite-staff` function and repeat the remaining hosted acceptance checks. Validate the intake fields against one anonymized slip.
