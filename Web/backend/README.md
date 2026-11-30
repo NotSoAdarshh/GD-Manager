@@ -6,12 +6,13 @@ Run the Supabase CLI from this directory. The migrations create one schema for t
 
 1. Use the lab's chosen Supabase organization, region and project. Confirm the live plan, retention and backups with the owner before using live records.
 2. Sign in to the Supabase CLI and run `supabase link --project-ref PROJECT_REF`. Check the target and migrations with `supabase db push --remote --dry-run`, then apply with `supabase db push --remote`.
-3. In Supabase Auth, disable public and anonymous signups and enable TOTP enrollment and verification. Set the Site URL to the app's HTTPS origin without a trailing slash. Configure the mail provider and install the [invitation](supabase/templates/invite.html) and [recovery](supabase/templates/recovery.html) templates. Review `supabase config diff` before applying configuration through the CLI. Override `SUPABASE_AUTH_SITE_URL` with the hosted origin when using configuration as code. The checked-in URL is for local Vite.
+3. In Supabase Auth, disable public and anonymous signups. Email and password sign-in is used for all accounts. Set the Site URL to the app's HTTPS origin without a trailing slash. Configure the mail provider and install the [invitation](supabase/templates/invite.html) and [recovery](supabase/templates/recovery.html) templates. Review `supabase config diff` before applying configuration through the CLI. Override `SUPABASE_AUTH_SITE_URL` with the hosted origin when using configuration as code. The checked-in URL is for local Vite.
 4. Deploy with `supabase functions deploy invite-staff --use-api`. The function uses the Supabase Auth credentials provided by the runtime. Set the allowed CORS origin secret with `supabase secrets set ALLOWED_ORIGIN=https://<hosted-origin>` (or rely on `SUPABASE_AUTH_SITE_URL`). Web and Android clients use the project URL and publishable key.
-5. Push any pending migrations (e.g. `20261130000500_backend_hardening.sql`) using `supabase db push --remote`.
-6. Once the web routes are available, invite the first owner for each dataset through Supabase Auth. Use a distinct email for each account. With the invited user's ID, run the following in the project's SQL Editor. Repeat with the chosen live timezone and live owner's details.
+5. Push any pending migrations (e.g. `20261130000600_password_auth_refactor.sql`) using `supabase db push --remote`.
+6. Once the web routes are available, invite or provision the first owner for each dataset through Supabase Auth. Use a distinct email for each account. With the invited or created user's ID, run the following in the project's SQL Editor. Repeat with the chosen live timezone and live owner's details.
 
    ```sql
+   -- For an invited owner:
    select private.provision_first_owner(
      'sample',
      '<IANA timezone>',
@@ -19,11 +20,18 @@ Run the Supabase CLI from this directory. The migrations create one schema for t
      '<invited email>',
      '<owner display name>'
    );
+
+   -- Or for an administrator-created owner with a configured password:
+   select private.provision_manual_first_owner(
+     'sample',
+     '<IANA timezone>',
+     '<created Auth user UUID>'::uuid,
+     '<confirmed email>',
+     '<owner display name>'
+   );
    ```
 
-Each owner accepts the invitation, sets a password and enrolls a TOTP factor. Verify the invitation and recovery routes, then exercise sample intake and sample/live isolation using the two invited accounts before enabling live use.
-
-For a lost owner factor, the designated Supabase administrator verifies the owner through the lab's agreed contact, revokes their sessions and removes the lost factor through Supabase Auth administration. Record the reset in `private.owner_factor_resets` using the owner's dataset and user ID and the administrator's name in `performed_by`. The database records the time. The owner then signs in and verifies a replacement factor.
+Each owner sets or enters their password and signs in directly with email and password. Verify the invitation and recovery routes, then exercise sample intake and sample/live isolation using the accounts before enabling live use.
 
 ## Database contract
 

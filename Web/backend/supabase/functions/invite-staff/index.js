@@ -76,7 +76,7 @@ async function handleInvitation(request) {
   });
   if (prepareError) return databaseError(prepareError);
 
-  // Preparation verifies owner access and MFA before the Auth administrative call.
+  // Preparation verifies owner access and password authentication before the Auth administrative call.
   let deliveryFailed = false;
   if (!invitation.invited || (resend && !invitation.accepted)) {
     const secretKey = projectKey("SUPABASE_SECRET_KEYS", "SUPABASE_SERVICE_ROLE_KEY");

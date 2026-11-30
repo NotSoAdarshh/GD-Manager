@@ -25,15 +25,9 @@ export default function LabAccess() {
       task = setTimeout(async () => {
         try {
           const profile = await staffProfile(session.user.id)
-          let allowed = profile?.active
-          if (allowed && profile.role === 'owner') {
-            const { data, error } = await client.auth.mfa.getAuthenticatorAssuranceLevel()
-            if (error) throw error
-            allowed = data.currentLevel === 'aal2'
-          }
           if (request !== revision) return
           setError('')
-          setAccess(allowed ? profile : null)
+          setAccess(profile?.active ? profile : null)
         } catch {
           if (request !== revision) return
           setAccess(null)
