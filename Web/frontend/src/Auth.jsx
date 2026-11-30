@@ -17,10 +17,11 @@ export default function Auth({ page, accessError }) {
   const [error, setError] = useState('')
   const [done, setDone] = useState('')
   const invite = page === 'invite'
+  const signup = page === 'signup'
   const login = page === 'login' && !requestReset
   const reset = requestReset || (page === 'recovery' && !hash && !temporary)
-  const canSubmit = login || reset || hash || temporary
-  const title = login ? 'Sign in' : temporary ? 'Set your password'
+  const canSubmit = login || signup || reset || hash || temporary
+  const title = signup ? 'Create an account' : login ? 'Sign in' : temporary ? 'Set your password'
     : reset ? 'Reset your password' : invite ? 'Accept your invitation' : 'Continue password recovery'
 
   async function submit(event) {
@@ -36,15 +37,17 @@ export default function Auth({ page, accessError }) {
         })
         if (error) throw new Error('Sign-in failed. Check your email and password and try again.')
         const profile = await staffProfile(data.user.id)
-        if (!profile) {
-          await client.auth.signOut({ scope: 'local' })
-          throw new Error('No staff profile found for this account. Make sure this account is provisioned as staff or owner.')
-        }
-        if (!profile.active) {
+        if (profile && !profile.active) {
           await client.auth.signOut({ scope: 'local' })
           throw new Error('Your lab account is deactivated. Contact the lab owner.')
         }
         openWorkspace()
+      } else if (signup) {
+        const password = fields.get('password')
+        if (password !== fields.get('confirm')) throw new Error('The passwords don’t match.')
+        const { error } = await client.auth.signUp({ email: fields.get('email').trim(), password })
+        if (error) throw new Error('Could not create an account. Check your details and try again, or sign in if you already have an account.')
+        setDone('Check your email for a confirmation link. After confirming your email, sign in to request staff access.')
       } else if (reset) {
         const { error } = await client.auth.resetPasswordForEmail(fields.get('email').trim(), {
           redirectTo: new URL('/auth/recovery', window.location.origin).href,
@@ -88,7 +91,7 @@ export default function Auth({ page, accessError }) {
         <p className="mb-5 border-b border-divider pb-4 text-base font-semibold">GD Dental Lab</p>
         <h1 id="auth-title" className="text-[28px]/[34px] font-semibold">{done ? 'Account access' : title}</h1>
         <p className="mt-2 mb-6 text-muted">
-          {done || (login ? 'Use your lab staff account.'
+          {done || (signup ? 'Create an account to request staff access.' : login ? 'Use your lab staff account.'
             : reset ? 'Enter your account email to request a secure link.' : temporary ? 'Choose a password for your lab account.'
               : invite && !hash ? 'Ask the lab owner for an invitation, then open the link in your email.'
                 : 'Continue to verify the link and choose your password.')}
@@ -100,24 +103,24 @@ export default function Auth({ page, accessError }) {
           </div>
         ) : canSubmit && (
           <form onSubmit={submit} className="grid gap-4">
-            {(login || reset) && <label className="grid gap-2">Email
+            {(login || signup || reset) && <label className="grid gap-2">Email
               <input className={fieldClass} name="email" type="email" autoComplete="username" required />
             </label>}
-            {(login || temporary) && (
+            {(login || signup || temporary) && (
               <>
                 <div className="grid gap-2">
                   <label htmlFor="auth-password">Password</label>
                   <div className="relative">
                     <input className={fieldClass + ' pr-12'} id="auth-password" name="password"
                       type={visible ? 'text' : 'password'} autoComplete={login ? 'current-password' : 'new-password'}
-                      minLength={temporary ? 8 : undefined} required />
+                      minLength={signup || temporary ? 8 : undefined} required />
                     <button type="button" aria-label={visible ? 'Hide password' : 'Show password'}
                       onClick={() => setVisible(!visible)} className="absolute inset-y-0 right-0 grid w-11 place-items-center text-muted">
                       {visible ? <EyeOff size={18} /> : <Eye size={18} />}
                     </button>
                   </div>
                 </div>
-                {temporary && <label className="grid gap-2">Confirm password
+                {(signup || temporary) && <label className="grid gap-2">Confirm password
                   <input className={fieldClass} name="confirm" type="password" autoComplete="new-password" required />
                 </label>}
               </>
@@ -134,7 +137,8 @@ export default function Auth({ page, accessError }) {
         {!done && <nav aria-label="Account options" className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3 text-muted">
           {login ? <>
             <button type="button" onClick={() => { setRequestReset(true); setError('') }} className="min-h-11 underline">Forgot password?</button>
-            <a href="/signup" className="underline">Invited to join?</a>
+            <a href="/signup" className="underline">Create an account</a>
+            <a href="/auth/invite" className="underline">Invited to join?</a>
           </> : <>
             <a href="/login" className="inline-flex min-h-11 items-center gap-2 underline"><ArrowLeft size={15} /> Back to sign in</a>
             {invite && !hash && !temporary && <a href="/auth/recovery" className="underline">Request a password reset</a>}

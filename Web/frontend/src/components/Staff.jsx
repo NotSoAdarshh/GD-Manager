@@ -3,6 +3,8 @@ import { client } from '../supabase'
 
 export default function Staff({ profile, clock, onMutate }) {
   const [staff, setStaff] = useState([])
+  const [requests, setRequests] = useState(null)
+  const [requestError, setRequestError] = useState('')
   const [revision, setRevision] = useState(0)
   const [notice, setNotice] = useState('')
   const [error, setError] = useState('')
@@ -18,6 +20,17 @@ export default function Staff({ profile, clock, onMutate }) {
       })
     return () => { current = false }
   }, [revision])
+
+  useEffect(() => {
+    if (profile.dataset !== 'live') return
+    let current = true
+    client.rpc('list_staff_access_requests').then(({ data, error }) => {
+      if (!current) return
+      setRequestError(error ? 'Staff access requests could not be loaded.' : '')
+      if (!error) setRequests(data)
+    })
+    return () => { current = false }
+  }, [profile.dataset, revision])
 
   async function run(work, message) {
     if (busy) return
@@ -63,11 +76,37 @@ export default function Staff({ profile, clock, onMutate }) {
     run(() => onMutate('set_lab_timezone', { p_timezone: timezone, p_expected_version: clock.version }), 'Timezone saved.')
   }
 
+  function reviewRequest(userId, approve) {
+    run(async () => {
+      const { error } = await client.rpc('review_staff_access_request', { p_user_id: userId, p_approve: approve })
+      if (error) throw error
+    }, approve ? 'Staff access approved.' : 'Staff access rejected.')
+  }
+
   return (
     <section className="intake">
       <h1>Staff and settings</h1>
       {notice && <p role="status">{notice}</p>}
       {error && <p role="alert">{error}</p>}
+      {profile.dataset === 'live' && <section className="intake-group" aria-labelledby="staff-requests-title">
+        <h2 id="staff-requests-title">Staff access requests</h2>
+        {requestError ? <p role="alert">{requestError}</p> : requests === null ? <p role="status">Loading requests…</p>
+          : requests.length === 0 ? <p>No pending requests.</p> : (
+            <ul className="grid gap-3">
+              {requests.map((request) => (
+                <li key={request.user_id} className="page-heading flex-wrap">
+                  <span className="min-w-0 break-words">{request.display_name}<span className="metadata block">{request.email}</span></span>
+                  <div className="flex flex-wrap gap-2">
+                    <button type="button" disabled={busy} aria-label={`Approve ${request.display_name}`}
+                      onClick={() => reviewRequest(request.user_id, true)}>Approve</button>
+                    <button type="button" disabled={busy} aria-label={`Reject ${request.display_name}`}
+                      onClick={() => reviewRequest(request.user_id, false)}>Reject</button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+      </section>}
       <div className="intake-group">
         <h2>Staff access</h2>
         <ul className="grid gap-3">

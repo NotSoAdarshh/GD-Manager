@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import App from './App'
 import Auth from './Auth'
+import StaffAccessRequest from './components/StaffAccessRequest'
 import { client, staffProfile } from './supabase'
 
 export default function LabAccess() {
@@ -20,15 +21,15 @@ export default function LabAccess() {
         setError('')
         return
       }
-      setAccess((previous) => previous && previous.user_id !== session.user.id ? null : previous)
+      setAccess((previous) => previous && (previous.user_id ?? previous.applicantId) !== session.user.id ? null : previous)
       // Auth callbacks run inside the SDK's session lock.
       task = setTimeout(async () => {
         try {
           const profile = await staffProfile(session.user.id)
           if (request !== revision) return
           if (!profile) {
-            setAccess(null)
-            setError('No staff profile found for this account. Contact the lab owner.')
+            setError('')
+            setAccess({ applicantId: session.user.id })
             return
           }
           if (!profile.active) {
@@ -54,5 +55,6 @@ export default function LabAccess() {
 
   if (client && access === undefined) return <main className="workspace" role="status">Checking your session…</main>
   if (!access) return <Auth page="login" accessError={error} />
+  if (access.applicantId) return <StaffAccessRequest key={access.applicantId} />
   return <App key={`${access.user_id}:${access.dataset}`} profile={access} />
 }

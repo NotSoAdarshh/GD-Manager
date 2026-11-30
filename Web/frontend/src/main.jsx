@@ -7,7 +7,7 @@ import Auth from './Auth.jsx'
 const path = window.location.pathname.replace(/\/$/, '')
 const authPages = new Map([
   ['/login', 'login'],
-  ['/signup', 'invite'],
+  ['/signup', 'signup'],
   ['/auth/invite', 'invite'],
   ['/auth/recovery', 'recovery'],
 ])
