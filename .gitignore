@@ -1,1 +1,22 @@
 .impeccable/
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Dependencies and build outputs
+node_modules/
+dist/
+dist-ssr/
+*.local
+
+# Editor files
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.sw?
