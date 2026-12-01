@@ -53,7 +53,7 @@ export default function LabAccess() {
     }
   }, [])
 
-  if (client && access === undefined) return <main className="workspace" role="status">Checking your session…</main>
+  if (client && access === undefined) return <main className="min-w-0 px-8 pt-[calc(24px+var(--safe-top))] pb-8 tablet:px-6 narrow:flex-1 narrow:pt-[calc(16px+var(--safe-top))] narrow:pb-[calc(120px+var(--safe-bottom))] narrow:pl-[max(16px,var(--safe-left))] narrow:pr-[max(16px,var(--safe-right))] compact-narrow:pb-6" role="status">Checking your session…</main>
   if (!access) return <Auth page="login" accessError={error} />
   if (access.applicantId) return <StaffAccessRequest key={access.applicantId} />
   return <App key={`${access.user_id}:${access.dataset}`} profile={access} />

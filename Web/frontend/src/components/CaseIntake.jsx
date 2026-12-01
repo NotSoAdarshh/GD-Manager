@@ -127,32 +127,32 @@ export default function CaseIntake({ entry, original, formHref, backHref, adding
 
   return (
     <>
-      <form className="intake" onSubmit={submit}>
-        <a className="back-link" href={backHref}>{backHref === "#register" ? "Back to Register" : "Back to case"}</a>
+      <form className="max-w-[760px] [&_:is(input,select)]:user-invalid:border-[#ffb4ac]" onSubmit={submit}>
+        <a className="mb-3 inline-flex min-h-11 items-center" href={backHref}>{backHref === "#register" ? "Back to Register" : "Back to case"}</a>
         <h1>{title}</h1>
         {original && <p>Remake of {original.number}</p>}
-        <section className="intake-group" aria-labelledby="intake-doctor">
-          <div className="page-heading">
+        <section className="my-4 grid gap-4 rounded-[10px] bg-surface p-4" aria-labelledby="intake-doctor">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 id="intake-doctor">Doctor</h2>
-            {!fixedDoctor && <a className="secondary-action" href={inlineHref} onClick={() => { openedDoctor.current = true }}>Add doctor</a>}
+            {!fixedDoctor && <a className="inline-flex min-h-10 w-fit items-center rounded-[6px] border border-solid px-3 py-2 font-semibold no-underline narrow:min-h-11 border-control-border bg-surface hover:bg-hover" href={inlineHref} onClick={() => { openedDoctor.current = true }}>Add doctor</a>}
           </div>
-          <label className="field"><span id="referring-doctor-label">Referring doctor</span>
+          <label className="grid min-w-0 gap-1 font-semibold [&_:is(select,input,textarea)]:w-full [&_:is(select,input,textarea)]:min-w-0 [&_:is(select,input,textarea)]:font-normal"><span id="referring-doctor-label">Referring doctor</span>
             <select ref={doctorField} aria-labelledby="referring-doctor-label" required disabled={fixedDoctor} value={draft.doctorId} onChange={(event) => update('doctorId', event.target.value)}>
               <option value="">Select a doctor</option>
               {doctors.map(({ id, name, clinic }) => <option key={id} value={id}>{name} · {clinic}</option>)}
             </select>
           </label>
-          {selectedDoctor && <span className="doctor-selection">{selectedDoctor.name} · {selectedDoctor.clinic}</span>}
+          {selectedDoctor && <span className="hidden text-muted narrow:block">{selectedDoctor.name} · {selectedDoctor.clinic}</span>}
           {doctors.length === 0 && <p role="status">No registered doctors available. Add a doctor to continue.</p>}
           <TextField label="Clinic reference" required pattern=".*\S.*" value={draft.clinicReference} onChange={(value) => update('clinicReference', value)} />
         </section>
-        <section className="intake-group" aria-labelledby="intake-work">
+        <section className="my-4 grid gap-4 rounded-[10px] bg-surface p-4" aria-labelledby="intake-work">
           <h2 id="intake-work">Work requested</h2>
           {draft.items.map((item, index) => (
-            <fieldset className="work-item" key={item.id}>
+            <fieldset className="m-0 grid min-w-0 gap-3 rounded-[6px] border border-solid border-divider p-3 [&>legend]:px-1 [&>legend]:font-semibold [&_button]:justify-self-start [&_summary]:cursor-pointer [&_summary]:py-3" key={item.id}>
               <legend>Work item {index + 1}</legend>
-              <div className="work-fields">
-                <label className="field"><span id={`work-type-label-${item.id}`}>Work type</span>
+              <div className="grid grid-cols-[minmax(0,1fr)_88px] gap-3">
+                <label className="grid min-w-0 gap-1 font-semibold [&_:is(select,input,textarea)]:w-full [&_:is(select,input,textarea)]:min-w-0 [&_:is(select,input,textarea)]:font-normal"><span id={`work-type-label-${item.id}`}>Work type</span>
                   <select id={`work-type-${item.id}`} aria-labelledby={`work-type-label-${item.id}`} required value={item.type} onChange={(event) => updateItem(item.id, 'type', event.target.value)}>
                     <option value="">Select work type</option>
                     {workTypes.map((type) => <option key={type}>{type}</option>)}
@@ -166,13 +166,13 @@ export default function CaseIntake({ entry, original, formHref, backHref, adding
               </button>
               {item.type === 'Other' && <TextField label="Description" required pattern=".*\S.*" value={item.description}
                 onChange={(value) => updateItem(item.id, 'description', value)} />}
-              <div className="intake-work-request">
-                <span className="metadata">Work requested</span>
+              <div className="[&>span]:mb-1">
+                <span className="text-[13px]/[18px] text-muted mt-1 block">Work requested</span>
                 <ToothChart values={item.teeth} onChange={(teeth) => updateItem(item.id, 'teeth', teeth)} />
               </div>
               <details>
                 <summary>Optional item details</summary>
-                <div className="item-details">
+                <div className="grid grid-cols-[repeat(2,minmax(0,1fr))] gap-3 narrow:grid-cols-1">
                   {itemFields.map(([key, label]) => <TextField key={key} label={label} value={item[key]} onChange={(value) => updateItem(item.id, key, value)} />)}
                 </div>
               </details>
@@ -182,20 +182,20 @@ export default function CaseIntake({ entry, original, formHref, backHref, adding
             </fieldset>
           ))}
           <button type="button" className="justify-self-start" onClick={addItem}>Add item</button>
-          <label className="field">Case instructions (optional)
+          <label className="grid min-w-0 gap-1 font-semibold [&_:is(select,input,textarea)]:w-full [&_:is(select,input,textarea)]:min-w-0 [&_:is(select,input,textarea)]:font-normal">Case instructions (optional)
             <textarea rows="3" value={draft.instructions} onChange={(event) => update('instructions', event.target.value)} />
           </label>
         </section>
-        <section className="intake-group" aria-labelledby="intake-dates">
+        <section className="my-4 grid gap-4 rounded-[10px] bg-surface p-4" aria-labelledby="intake-dates">
           <h2 id="intake-dates">Dates</h2>
-          <div className="date-fields">
+          <div className="grid grid-cols-[repeat(2,minmax(0,1fr))] gap-3 narrow:grid-cols-1">
             <TextField label="Received date" type="date" required={!entry || Boolean(entry.received)} value={draft.received} onChange={(value) => update('received', value)} />
             <TextField label="Due date" type="date" required min={draft.received} value={draft.due} onChange={(value) => update('due', value)} />
           </div>
         </section>
         {error && <p role="alert">{error}</p>}
         {unavailable && <p role="status">The case’s current status prevents this save.</p>}
-        <div className="intake-actions"><button type="submit" disabled={saving || unavailable} className="primary-action">
+        <div className="sticky bottom-0 flex justify-end bg-canvas py-3 pb-[max(12px,var(--safe-bottom))] compact-narrow:static"><button type="submit" disabled={saving || unavailable} className="inline-flex min-h-10 w-fit items-center rounded-[6px] border border-solid px-3 py-2 font-semibold no-underline narrow:min-h-11 border-transparent bg-action text-rail hover:bg-ink">
           {saving ? 'Saving…' : entry ? 'Save changes' : 'Save case'}
         </button></div>
       </form>

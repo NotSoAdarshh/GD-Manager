@@ -40,10 +40,10 @@ export default function DoctorForm({ doctors, doctor, onSave, onCancel, backLabe
   }
 
   return (
-    <form className="intake" onSubmit={saveDoctor}>
-      <button type="button" className="back-link" onClick={onCancel}>{backLabel}</button>
+    <form className="max-w-[760px] [&_:is(input,select)]:user-invalid:border-[#ffb4ac]" onSubmit={saveDoctor}>
+      <button type="button" className="mb-3 inline-flex min-h-11 items-center" onClick={onCancel}>{backLabel}</button>
       <h1>{doctor ? 'Edit doctor' : 'Add doctor'}</h1>
-      <div className="intake-group">
+      <div className="my-4 grid gap-4 rounded-[10px] bg-surface p-4">
         <TextField label="Doctor name" ref={nameInput} required pattern=".*\S.*" value={draft.name}
           onChange={(name) => setDraft({ ...draft, name })} />
         <TextField label="Clinic" required pattern=".*\S.*" value={draft.clinic}
@@ -51,15 +51,15 @@ export default function DoctorForm({ doctors, doctor, onSave, onCancel, backLabe
         <TextField label="Phone (optional)" type="tel" value={draft.phone} onChange={(phone) => setDraft({ ...draft, phone })} />
         <TextField label="Email (optional)" type="email" value={draft.email} onChange={(email) => setDraft({ ...draft, email })} />
         {matches.length > 0 && (
-          <div className="sample-banner">
+          <div className="m-0 rounded-[6px] bg-amber-surface px-3 py-2 text-amber-ink [&_p]:mt-0">
             <p>Similar doctors at this clinic</p>
-            {matches.map((match) => doctor || !match.active ? <span className="metadata" key={match.id}>{match.name} · {match.clinic}</span> : <button key={match.id} type="button" disabled={saving} onClick={() => submitDoctor(match)}>{match.name} · {match.clinic}</button>)}
+            {matches.map((match) => doctor || !match.active ? <span className="text-[13px]/[18px] text-muted mt-1 block" key={match.id}>{match.name} · {match.clinic}</span> : <button key={match.id} type="button" disabled={saving} onClick={() => submitDoctor(match)}>{match.name} · {match.clinic}</button>)}
           </div>
         )}
       </div>
       {error && <p role="alert">{error}</p>}
-      <div className="intake-actions">
-        <button type="submit" disabled={saving} className="primary-action">{saving ? 'Saving…' : !doctor && matches.length ? 'Save doctor as new' : 'Save doctor'}</button>
+      <div className="sticky bottom-0 flex justify-end bg-canvas py-3 pb-[max(12px,var(--safe-bottom))] compact-narrow:static">
+        <button type="submit" disabled={saving} className="inline-flex min-h-10 w-fit items-center rounded-[6px] border border-solid px-3 py-2 font-semibold no-underline narrow:min-h-11 border-transparent bg-action text-rail hover:bg-ink">{saving ? 'Saving…' : !doctor && matches.length ? 'Save doctor as new' : 'Save doctor'}</button>
       </div>
     </form>
   )

@@ -33,51 +33,51 @@ export default function Register({ entries, workTypes, onOpen, onCancelCase, ini
 
   return (
     <>
-      <div className="page-heading"><h1>Register</h1><a className="primary-action" href="#new-case">New case</a></div>
-      <div className="toolbar">
-        <label className="field search">
+      <div className="flex flex-wrap items-center justify-between gap-3"><h1>Register</h1><a className="inline-flex min-h-10 w-fit items-center rounded-[6px] border border-solid px-3 py-2 font-semibold no-underline narrow:min-h-11 border-transparent bg-action text-rail hover:bg-ink" href="#new-case">New case</a></div>
+      <div className="my-6 grid gap-4 narrow:my-4 narrow:gap-3">
+        <label className="grid min-w-0 gap-1 font-semibold [&_:is(select,input,textarea)]:w-full [&_:is(select,input,textarea)]:min-w-0 [&_:is(select,input,textarea)]:font-normal w-[min(100%,480px)]">
           <span>Search cases</span>
-          <span id="case-search-hint" className="search-hint">GD number, clinic reference or doctor</span>
+          <span id="case-search-hint" className="text-[13px]/[18px] font-normal text-muted">GD number, clinic reference or doctor</span>
           <input aria-label="Search cases" type="search" aria-describedby="case-search-hint" value={search}
             onChange={(event) => updateFilter('search', event.target.value)} />
         </label>
-        <div className="quick-filters" role="group" aria-label="Case views">
+        <div className="flex flex-wrap gap-2 narrow:gap-1" role="group" aria-label="Case views">
           {views.map((option) => (
-            <button key={option} type="button" className="filter-chip" aria-pressed={view === option}
+            <button key={option} type="button" className="rounded-full bg-transparent narrow:px-2 narrow:text-[13px] hover:bg-hover aria-pressed:border-muted aria-pressed:bg-selected" aria-pressed={view === option}
               onClick={() => updateFilter('view', option)}>{option}</button>
           ))}
         </div>
-        <button type="button" className="filter-toggle" aria-expanded={showFilters} aria-controls="case-filters"
+        <button type="button" className="hidden narrow:block narrow:justify-self-start" aria-expanded={showFilters} aria-controls="case-filters"
           onClick={() => setShowFilters(!showFilters)}>
           Filters{filterCount > 0 && ` (${filterCount})`}
         </button>
-        <div id="case-filters" className={`advanced-filters${showFilters ? ' is-open' : ''}`}>
-          <label className="field">Doctor
+        <div id="case-filters" className={`grid grid-cols-[repeat(4,minmax(0,220px))] gap-3 narrow:grid-cols-[minmax(0,1fr)] ${showFilters ? 'narrow:grid' : 'narrow:hidden'}`}>
+          <label className="grid min-w-0 gap-1 font-semibold [&_:is(select,input,textarea)]:w-full [&_:is(select,input,textarea)]:min-w-0 [&_:is(select,input,textarea)]:font-normal">Doctor
             <select value={doctor} onChange={(event) => updateFilter('doctor', event.target.value)}>
               <option value="">All doctors</option>
               {doctors.map(([id, { name, clinic }]) => <option key={id} value={id}>{name} · {clinic}</option>)}
             </select>
           </label>
-          <label className="field">Status
+          <label className="grid min-w-0 gap-1 font-semibold [&_:is(select,input,textarea)]:w-full [&_:is(select,input,textarea)]:min-w-0 [&_:is(select,input,textarea)]:font-normal">Status
             <select value={status} onChange={(event) => updateFilter('status', event.target.value)}>
               <option value="">All statuses</option>
               {statuses.map((name) => <option key={name}>{name}</option>)}
             </select>
           </label>
-          <label className="field">Work type
+          <label className="grid min-w-0 gap-1 font-semibold [&_:is(select,input,textarea)]:w-full [&_:is(select,input,textarea)]:min-w-0 [&_:is(select,input,textarea)]:font-normal">Work type
             <select value={workType} onChange={(event) => updateFilter('workType', event.target.value)}>
               <option value="">All work types</option>
               {workTypes.map((type) => <option key={type}>{type}</option>)}
             </select>
           </label>
-          <label className="field">Due date
+          <label className="grid min-w-0 gap-1 font-semibold [&_:is(select,input,textarea)]:w-full [&_:is(select,input,textarea)]:min-w-0 [&_:is(select,input,textarea)]:font-normal">Due date
             <input type="date" value={due} onChange={(event) => updateFilter('due', event.target.value)} />
           </label>
         </div>
       </div>
-      <p className="result-count" role="status">{cases.length} {cases.length === 1 ? 'case' : 'cases'}</p>
+      <p className="text-[13px]/[18px] text-muted mx-0 mt-0 mb-2" role="status">{cases.length} {cases.length === 1 ? 'case' : 'cases'}</p>
       {cases.length === 0 ? (
-        <div className="empty">
+        <div className="max-w-[760px] border-t border-solid border-divider py-6 [&_button]:mt-3">
           <h2>{view === 'Due today' && !query && !filterCount ? 'No open cases due today' : !entries.length && !query && !filterCount ? 'No cases yet' : 'No matches'}</h2>
           {!entries.length && !query && !filterCount ? <a href="#new-case">New case</a> :
             <button type="button" onClick={() => setFilters(initialFilters)}>Clear filters</button>}

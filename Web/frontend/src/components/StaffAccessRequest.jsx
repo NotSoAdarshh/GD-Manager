@@ -46,8 +46,8 @@ export default function StaffAccessRequest() {
                   : error ? '' : 'Checking your request…'}
         </p>
         {status === null && <form className="grid gap-4" onSubmit={submit}>
-          <label className="field">Full name<input name="name" autoComplete="name" maxLength={100} required /></label>
-          <button className="primary-action" disabled={busy}>{busy ? 'Sending…' : 'Request staff access'}</button>
+          <label className="grid min-w-0 gap-1 font-semibold [&_:is(select,input,textarea)]:w-full [&_:is(select,input,textarea)]:min-w-0 [&_:is(select,input,textarea)]:font-normal">Full name<input name="name" autoComplete="name" maxLength={100} required /></label>
+          <button className="inline-flex min-h-10 w-fit items-center rounded-[6px] border border-solid px-3 py-2 font-semibold no-underline narrow:min-h-11 border-transparent bg-action text-rail hover:bg-ink" disabled={busy}>{busy ? 'Sending…' : 'Request staff access'}</button>
         </form>}
         {error && <p role="alert" className="rounded-lg bg-amber-surface p-3 text-amber-ink">{error}</p>}
         <div className="flex flex-wrap gap-4">

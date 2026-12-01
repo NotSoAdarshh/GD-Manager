@@ -28,34 +28,34 @@ export default function CaseDetail({ entry, detailTitle, backHref, editHref, onC
     }
   }
   return (
-    <section className="case-detail">
-      <a className="back-link" href={backHref}>{backHref === '#dashboard' ? 'Back to Dashboard' : backHref === '#register' ? 'Back to Register' : 'Back to doctor profile'}</a>
+    <section className="max-w-[760px]">
+      <a className="mb-3 inline-flex min-h-11 items-center" href={backHref}>{backHref === '#dashboard' ? 'Back to Dashboard' : backHref === '#register' ? 'Back to Register' : 'Back to doctor profile'}</a>
       <h1 ref={detailTitle} tabIndex={-1}>{entry.number}</h1>
-      <p className="detail-doctor">{entry.doctor}<span className="metadata">{entry.clinic}</span></p>
-      <dl className="detail-fields">
+      <p className="my-3">{entry.doctor}<span className="text-[13px]/[18px] text-muted mt-1 block">{entry.clinic}</span></p>
+      <dl className="my-6 flex flex-wrap gap-x-8 gap-y-4 rounded-[10px] bg-surface p-4 [&_dt]:text-muted [&_dd]:mx-0 [&_dd]:mt-1 [&_dd]:mb-0 [&_a]:wrap-anywhere">
         <div><dt>Clinic reference</dt><dd>{entry.clinicReference}</dd></div>
         <div><dt>Due date</dt><dd><DueDate entry={entry} /></dd></div>
         <div><dt>Status</dt><dd tabIndex={-1} ref={status} role="status"><Badge>{entry.status}</Badge></dd></div>
       </dl>
       {entry.status === 'On hold' && entry.holdReason && <p><strong>Hold reason:</strong> {entry.holdReason}</p>}
-      <div className="case-detail-actions">
+      <div className="mb-6 flex flex-wrap items-center gap-3">
         <CaseStatusAction entry={entry} onStatusChange={onStatusChange} statusRef={status} busy={busy} />
         <button type="button" onClick={() => history.current.focus()}>View history</button>
       </div>
-      <div className="case-detail-actions">
+      <div className="mb-6 flex flex-wrap items-center gap-3">
         {entry.status !== 'Delivered' && entry.status !== 'Cancelled' &&
-          <a className="secondary-action" href={editHref}>Edit case</a>}
+          <a className="inline-flex min-h-10 w-fit items-center rounded-[6px] border border-solid px-3 py-2 font-semibold no-underline narrow:min-h-11 border-control-border bg-surface hover:bg-hover" href={editHref}>Edit case</a>}
         <CancelCase entry={entry} onCancelCase={onCancelCase} />
-        {entry.status === 'Delivered' && <a className="secondary-action" href={`#new-case?remake=${entry.number}`}>Start remake</a>}
+        {entry.status === 'Delivered' && <a className="inline-flex min-h-10 w-fit items-center rounded-[6px] border border-solid px-3 py-2 font-semibold no-underline narrow:min-h-11 border-control-border bg-surface hover:bg-hover" href={`#new-case?remake=${entry.number}`}>Start remake</a>}
       </div>
       {related.length > 0 && <p>Related cases {related.map((candidate) => (
-        <a key={candidate.id} className="case-link mr-3" href={`#case/${candidate.number}`}>{candidate.number}</a>
+        <a key={candidate.id} className="whitespace-nowrap tabular-nums font-[650] mr-3" href={`#case/${candidate.number}`}>{candidate.number}</a>
       ))}</p>}
       {error && <p role="alert">{error}</p>}
       {reasonAction && <details className="my-3">
         <summary>{reasonAction === 'reopen' ? 'Reopen case' : 'Return to production'}</summary>
         <form className="grid gap-3 my-3" onSubmit={(event) => submitText(event, (reason) => onTransition(entry, reasonAction, reason))}>
-          <label className="field">Reason<textarea name="text" required rows={2} /></label>
+          <label className="grid min-w-0 gap-1 font-semibold [&_:is(select,input,textarea)]:w-full [&_:is(select,input,textarea)]:min-w-0 [&_:is(select,input,textarea)]:font-normal">Reason<textarea name="text" required rows={2} /></label>
           <button type="submit" disabled={busy}>Confirm status change</button>
         </form>
       </details>}
@@ -67,7 +67,7 @@ export default function CaseDetail({ entry, detailTitle, backHref, editHref, onC
               {item.quantity} × {item.type === 'Other' ? item.description : item.type}
               <ToothChart values={item.teeth} />
               {[item.location, item.material, item.shade, item.instructions].filter(Boolean).map((value, index) =>
-                <span className="metadata" key={index}>{value}</span>,
+                <span className="text-[13px]/[18px] text-muted mt-1 block" key={index}>{value}</span>,
               )}
             </li>
           ))}</ul>
@@ -75,7 +75,7 @@ export default function CaseDetail({ entry, detailTitle, backHref, editHref, onC
         </>
       )}
       {!closed && <form className="grid gap-3 my-4" onSubmit={(event) => submitText(event, (note) => onNote(entry, note))}>
-        <label className="field">Case note<textarea name="text" required rows={2} /></label>
+        <label className="grid min-w-0 gap-1 font-semibold [&_:is(select,input,textarea)]:w-full [&_:is(select,input,textarea)]:min-w-0 [&_:is(select,input,textarea)]:font-normal">Case note<textarea name="text" required rows={2} /></label>
         <button type="submit" disabled={busy}>Add note</button>
       </form>}
       <CaseHistory entry={entry} sectionRef={history} timezone={timezone} />

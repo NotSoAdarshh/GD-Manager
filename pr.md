@@ -39,6 +39,8 @@ Read this file at the start of each project analysis. Keep this file current as 
 
 **1 December 2026 · Black theme and account footer implemented locally.** The owner chose a pure black page canvas (`#000000`) with darker neutral navigation, panels and controls. The UI specification records the palette and account footer. The signed-in name, Sample data label when applicable, and existing Sign out action now sit at the bottom of the shared sidebar. On narrow screens the account row sits below the bottom navigation. On narrow form screens it appears after the form, with the navigation links hidden.
 
+**Web frontend styles migrated to Tailwind utilities in JSX.** The shared stylesheet holds the Tailwind import, theme tokens, responsive variants and global defaults. Component styling lives alongside the React markup.
+
 ## Purpose and scope
 
 GD Dental Lab receives artificial tooth and dental prosthesis work from referring doctors. Staff need to answer three questions quickly. Which cases are due? What did the doctor request? Who last changed this case, when and why?
