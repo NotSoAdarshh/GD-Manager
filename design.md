@@ -2,25 +2,25 @@
 
 **Final first-release UI specification · 29 November 2026 · Operate**
 
-The register is the home screen for invited lab staff. At reception, entering a case should feel like filling in a short work slip. At the bench, the case number, due date and next action should be visible together. Use the quiet charcoal surfaces and restrained controls of the ChatGPT dark theme as a visual reference. Give GD Dental Lab its own register layout and work vocabulary.
+The register is the home screen for invited lab staff. At reception, entering a case should feel like filling in a short work slip. At the bench, the case number, due date and next action should be visible together. Use a pure black canvas, dark neutral surfaces and restrained controls.
 
 [Project workflow and scope](./pr.md)
 
 ## Dark theme
 
-Use flat charcoal surfaces with a slightly darker navigation rail. Reserve raised surfaces for grouping controls or opening a menu. Use bright neutral text for the main action and keep saturated color for status, urgency and focus. Put the lab name in the navigation, and use dividers and spacing to organize the register.
+Use a pure black page canvas with a near-black navigation rail and dark neutral panels. Reserve raised surfaces for grouping controls or opening a menu. Use bright neutral text for the main action and keep saturated color for status, urgency and focus. Put the lab name in the navigation, and use dividers and spacing to organize the register.
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `canvas` | `#212121` | Page background and register |
-| `rail` | `#171717` | Desktop sidebar and mobile bottom navigation |
-| `surface` | `#292929` | Form groups, case cards and dialogs |
-| `hover` | `#303030` | Hovered rows and controls |
-| `selected` | `#383838` | Current navigation item and selected filters |
-| `divider` | `#3C3C3C` | Decorative separators |
+| `canvas` | `#000000` | Page background and register |
+| `rail` | `#0C0C0C` | Desktop sidebar and mobile bottom navigation |
+| `surface` | `#161616` | Form groups, case cards and dialogs |
+| `hover` | `#202020` | Hovered rows and controls |
+| `selected` | `#2A2A2A` | Current navigation item and selected filters |
+| `divider` | `#303030` | Decorative separators |
 | `control-border` | `#828282` | Input and outlined control boundaries |
 | `text` / `text-secondary` | `#F2F2F2` / `#B4B4B4` | Primary content and supporting information |
-| `action` / `action-ink` | `#ECECEC` / `#171717` | Primary button fill and text |
+| `action` / `action-ink` | `#ECECEC` / `#0C0C0C` | Primary button fill and text |
 | `focus` | `#9DBFFF` | Two-pixel focus ring with a two-pixel gap |
 
 Use system sans-serif throughout. Body and controls use 14/20 px, metadata 13/18 px, section headings 18/24 px and page titles 24/32 px. Phone form inputs use 16/22 px. Use tabular numerals for case numbers, dates and quantities so rows scan evenly.
@@ -37,16 +37,16 @@ Use a spacing scale of 4, 8, 12, 16, 24 and 32 px. Use 6 px radius on buttons an
 
 ## Layout and navigation
 
-- **Desktop, 1024 px and wider.** A 216 px left rail holds Register and Doctors, plus Staff for owners, with the signed-in account and Sign out at the bottom. The content area uses 32 px gutters. Place the page title and primary action above the toolbar. Keep the register wide and cap forms around 760 px for comfortable reading.
-- **Tablet, 768–1023 px.** Use a 160 px rail and 24 px gutters. Combine case number with clinic reference and doctor with clinic in stacked table cells. Keep the due date and status separate.
-- **Narrow, below 768 px.** Use 16 px gutters, bottom navigation for Register and Doctors (plus Staff for owners), and one content column. Switch the register to flat stacked case cards. Place additional filters behind a labelled Filters control. Keep Save reachable with the keyboard open by not rendering the bottom navigation on New case, Edit case and Add doctor screens. Choose this by route, never by field focus. Reserve space below content for fixed controls and device safe areas, reading the safe-area insets from the variables Capacitor provides on Android and falling back to `env(safe-area-inset-*)`, because older Android WebViews report wrong env values. In landscape, or when the viewport is shorter than 480 px, let the bottom navigation and Save scroll with the content instead of staying fixed.
-- **Sample data.** Accounts in the sample dataset show a persistent Sample data banner, reading Sample data, not real cases, at the top of every screen, using the amber status pair. It sits above the page title and outside the register rows so it does not read as a case status. It scrolls with the content rather than staying fixed.
+- **Desktop, 1024 px and wider.** A 216 px left rail holds Dashboard, Register and Doctors, plus Staff for owners. The account footer sits at the bottom of the rail. The content area uses 32 px gutters. Place the page title and primary action above the toolbar. Keep the register wide and cap forms around 760 px for comfortable reading.
+- **Tablet, 768–1023 px.** Use a 160 px rail with the same account footer and 24 px content gutters. Combine case number with clinic reference and doctor with clinic in stacked table cells. Keep the due date and status separate.
+- **Narrow, below 768 px.** Use 16 px gutters, bottom navigation for Dashboard, Register and Doctors (plus Staff for owners), and one content column. Switch the register to flat stacked case cards. Place additional filters behind a labelled Filters control. Place the account row below the navigation links. On narrow case and doctor forms, hide the navigation links and place the account row after the form in the page flow. Reserve space below content for fixed controls and device safe areas, reading the safe-area insets from the variables Capacitor provides on Android and falling back to `env(safe-area-inset-*)`, because older Android WebViews report wrong env values. In landscape, or when the viewport is shorter than 480 px, let the bottom navigation, account row and Save scroll with the content instead of staying fixed.
+- **Signed-in account.** Show the user’s display name and an outlined Sign out button in the shared navigation footer. Show the Sample data label below the name for sample accounts.
 
 ## Screens and task flows
 
 | Screen | Composition and behavior |
 | --- | --- |
-| Sign in and recovery | Center a simple form, up to 400 px wide, on the charcoal canvas. Show GD Dental Lab, persistent labels, a bright Sign in button and a quiet password recovery link. Put errors beside the relevant input or above the action when the entire request fails. Use the web password form for emailed invitations and password resets. Owners and staff sign in directly with email and password. See Account access below. |
+| Sign in and recovery | Center a simple form, up to 400 px wide, on the black canvas. Show GD Dental Lab, persistent labels, a bright Sign in button and a quiet password recovery link. Put errors beside the relevant input or above the action when the entire request fails. Use the web password form for emailed invitations and password resets. Owners and staff sign in directly with email and password. See Account access below. |
 | Register | Place **New case** next to the title. Below it, show a labelled search for case number, clinic reference or doctor, then **Open**, **Due today**, **Overdue** and **All cases**. Keep doctor, state and date filters grouped. Open cases sort by earliest due date. Use one row per case with number, doctor, reference, work summary, due date and status. On narrow layouts, lead with the case number and due date, then show doctor, reference, status and work summary. Use the case number as a keyboard-accessible link. |
 | New or edit case | Group **Doctor**, **Work requested** and **Dates** in that order. Put the clinic reference under Doctor and keep case instructions separate from item notes. Show work type and quantity upfront. Expand tooth or arch, material, shade and instructions within each item. Show the description field when Other is selected. Keep Add item secondary to Save. Inline Add doctor returns to the draft with the new doctor selected and focus back at the doctor field. |
 | Case details | Lead with the GD number, doctor, clinic reference, due date and text status. Give the available next step the primary button treatment, such as **Start production** or **Mark delivered**. Group secondary actions separately. Prompt for required reasons in context. Confirm **Mark delivered** in a dialog that names the GD number and doctor. On a closed case, owners find **Reopen case** among the secondary actions, with a required reason. Reopen is unavailable while a linked remake exists, and the reason appears beside the action. Show work items and case instructions before the visible History heading. Link delivered originals and remakes by GD number. |
@@ -101,7 +101,7 @@ In History, give the change the first line and the staff member and timestamp th
 - Preview Register, New case, Case details, History, Doctors, Staff, Set password and Sign in at 1440, 900, 360 and 320 px, plus a phone in landscape. Include long doctor names, multiple work items, an overdue case on hold and a delivered case with a linked remake.
 - Test keyboard navigation, visible focus and 200% and 400% browser zoom. Check readable status labels, text contrast of at least 4.5:1, and at least 3:1 for essential control boundaries and focus indicators against adjacent surfaces.
 - Walk through intake, inline doctor creation, production, delivery and history lookup. Repeat a failed save and a stale edit. Close and reopen the app mid-intake and confirm the draft returns. Press Android Back inside Add doctor and inside a confirmation dialog. As an owner, mark a case delivered, confirm the dialog, then reopen it. On a narrow screen, confirm the keyboard and bottom navigation leave the active field and Save reachable.
-- Review each screen against the shared theme tokens. Check hover, selected, disabled, error and loading states wherever the corresponding component appears. With a sample account, confirm the Sample data banner appears on every screen.
+- Review each screen against the shared theme tokens. Check hover, selected, disabled, error and loading states wherever the corresponding component appears. With a sample account, confirm the Sample data label appears in the account footer on signed-in screens.
 - At phone width, distinguish an overdue held case from a delivered case with the same due date. With a keyboard, find a doctor with a similar name, correct an invalid field in a collapsed item, and return from History to the same register row.
 - Change the device timezone and clock, and confirm Due today and Overdue still follow the lab calendar.
 - Review the six [first-release regression checks](./pr.md#first-release-regression-checks) on both form factors. Verify what staff see after a lost save response, a stale delivery confirmation, a restored hold, owner access and recovery, a cross-browser password link and doctor deactivation during intake.

@@ -37,6 +37,8 @@ Read this file at the start of each project analysis. Keep this file current as 
 
 **30 November 2026 · Auth review fixes implemented locally.** Lab-read errors retain the signed-in session and clear displayed records when access is denied. Forward migration `20261130000700_auth_session_and_owner_readiness.sql` requires a valid Auth session and explicit password proof. An invited owner counts toward the last-owner safeguard after a verified password sign-in. Recovery preserves link retries after temporary errors, and accepted invitees can request a password reset. The migration and application changes are pending deployment.
 
+**1 December 2026 · Black theme and account footer implemented locally.** The owner chose a pure black page canvas (`#000000`) with darker neutral navigation, panels and controls. The UI specification records the palette and account footer. The signed-in name, Sample data label when applicable, and existing Sign out action now sit at the bottom of the shared sidebar. On narrow screens the account row sits below the bottom navigation. On narrow form screens it appears after the form, with the navigation links hidden.
+
 ## Purpose and scope
 
 GD Dental Lab receives artificial tooth and dental prosthesis work from referring doctors. Staff need to answer three questions quickly. Which cases are due? What did the doctor request? Who last changed this case, when and why?
@@ -149,7 +151,7 @@ Remake creation and reopen both lock the same original row **before** checking e
 
 ### Supabase dataset structure
 
-Use one set of tables in the single hosted project. For development and testing, provision dedicated accounts with a server-assigned `sample` dataset and use fictional cases. Lab accounts use `live`. Both datasets use the same tables and rules. Row-level security restricts reads to the active account’s dataset, and each write function derives the dataset from the staff profile. Only trusted administration can assign it. Schema changes affect both datasets, so introduce compatible changes before releasing web or Android builds that depend on them. Keep older installed Android builds working during the update. Sample-dataset accounts see a persistent Sample data banner, and development builds use only sample accounts. [Supabase row-level security](https://supabase.com/docs/guides/database/postgres/row-level-security)
+Use one set of tables in the single hosted project. For development and testing, provision dedicated accounts with a server-assigned `sample` dataset and use fictional cases. Lab accounts use `live`. Both datasets use the same tables and rules. Row-level security restricts reads to the active account’s dataset, and each write function derives the dataset from the staff profile. Only trusted administration can assign it. Schema changes affect both datasets, so introduce compatible changes before releasing web or Android builds that depend on them. Keep older installed Android builds working during the update. Sample-dataset accounts see a Sample data label in the account footer, and development builds use only sample accounts. [Supabase row-level security](https://supabase.com/docs/guides/database/postgres/row-level-security)
 
 | Table | Columns and relationships | Database rules |
 | --- | --- | --- |

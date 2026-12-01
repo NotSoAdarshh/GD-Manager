@@ -306,14 +306,8 @@ export default function App({ profile }) {
   }
 
   return (
-    <AppShell isForm={isIntake || addingDoctor || Boolean(editingDoctor)} owner={owner}
+    <AppShell isForm={isIntake || addingDoctor || Boolean(editingDoctor)} owner={owner} profile={profile} onSignOut={signOut}
       section={isStaff ? 'staff' : isDashboard ? 'dashboard' : isDirectory || profileDoctor || addingDoctor || editingDoctor ? 'doctors' : 'register'}>
-      <div className="page-heading mb-4">
-        <span className="metadata">{profile.display_name}{profile.dataset === 'sample' ? ' · Sample data' : ''}</span>
-        <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={signOut}>Sign out</button>
-        </div>
-      </div>
       {loadError && <p role="alert">{loadError}</p>}
       {actionError && <p role="alert">{actionError}</p>}
       {detailError && caseId && <p role="alert">{detailError}</p>}

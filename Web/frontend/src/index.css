@@ -6,12 +6,12 @@
 @theme {
   --spacing: 4px;
   --font-lab: system-ui, sans-serif;
-  --color-canvas: #212121;
-  --color-rail: #171717;
-  --color-surface: #292929;
-  --color-hover: #303030;
-  --color-selected: #383838;
-  --color-divider: #3c3c3c;
+  --color-canvas: #000000;
+  --color-rail: #0c0c0c;
+  --color-surface: #161616;
+  --color-hover: #202020;
+  --color-selected: #2a2a2a;
+  --color-divider: #303030;
   --color-control-border: #828282;
   --color-ink: #f2f2f2;
   --color-muted: #b4b4b4;
@@ -59,19 +59,29 @@
   }
 
   .rail {
-    @apply bg-rail px-3 pt-[calc(24px+var(--safe-top))] pb-6;
-    @apply narrow:fixed narrow:inset-x-0 narrow:bottom-0 narrow:z-[1] narrow:order-1 narrow:flex narrow:items-center narrow:justify-between narrow:gap-3;
-    @apply narrow:border-0 narrow:border-t narrow:border-solid narrow:border-divider narrow:pt-1 narrow:pb-[calc(4px+var(--safe-bottom))] narrow:pl-[max(16px,var(--safe-left))] narrow:pr-[max(16px,var(--safe-right))];
-    @apply compact-narrow:static;
+    @apply bg-rail narrow:fixed narrow:inset-x-0 narrow:bottom-0 narrow:z-[1] narrow:order-1;
+    @apply narrow:border-0 narrow:border-t narrow:border-solid narrow:border-divider compact-narrow:static;
   }
 
+  .rail-content {
+    @apply sticky top-0 flex min-h-dvh flex-col px-3 pt-[calc(24px+var(--safe-top))] pb-6;
+    @apply narrow:static narrow:min-h-0 narrow:pt-1 narrow:pb-[calc(4px+var(--safe-bottom))] narrow:pl-[max(16px,var(--safe-left))] narrow:pr-[max(16px,var(--safe-right))];
+  }
   .lab-name { @apply mx-3 mb-6 block font-bold narrow:m-0; }
   .rail a { @apply block rounded-[6px] p-3 no-underline hover:bg-hover; }
   .rail a[aria-current] { @apply bg-selected font-semibold; }
+  .rail-account {
+    @apply mt-auto flex flex-col gap-2 border-0 border-t border-solid border-divider px-3 pt-3;
+    @apply narrow:mt-1 narrow:flex-row narrow:items-center narrow:justify-between narrow:px-0 narrow:pt-1;
+  }
+  .rail-account-identity { @apply min-w-0; }
+  .rail-account-name { @apply block truncate font-semibold; }
+  .rail-account .metadata { @apply mt-0; }
+  .rail-sign-out { @apply w-fit shrink-0 bg-transparent whitespace-nowrap; }
 
   .workspace {
     @apply min-w-0 px-8 pt-[calc(24px+var(--safe-top))] pb-8 tablet:px-6 narrow:flex-1;
-    @apply narrow:pt-[calc(16px+var(--safe-top))] narrow:pb-[calc(72px+var(--safe-bottom))] narrow:pl-[max(16px,var(--safe-left))] narrow:pr-[max(16px,var(--safe-right))] compact-narrow:pb-6;
+    @apply narrow:pt-[calc(16px+var(--safe-top))] narrow:pb-[calc(120px+var(--safe-bottom))] narrow:pl-[max(16px,var(--safe-left))] narrow:pr-[max(16px,var(--safe-right))] compact-narrow:pb-6;
   }
 
   .sample-banner { @apply mx-0 mt-0 mb-6 rounded-[6px] bg-amber-surface px-3 py-2 text-amber-ink; }
@@ -133,7 +143,9 @@
   .primary-action { @apply border-transparent bg-action text-rail hover:bg-ink; }
   .secondary-action { @apply border-control-border bg-surface hover:bg-hover; }
 
-  .app-shell--intake .rail { @apply narrow:hidden; }
+  .app-shell--intake .rail { @apply narrow:static; }
+  .app-shell--intake .rail nav { @apply narrow:hidden; }
+  .app-shell--intake .rail-account { @apply narrow:mt-0 narrow:border-0 narrow:pt-0; }
   .app-shell--intake .workspace { @apply narrow:pb-[max(24px,var(--safe-bottom))]; }
   .intake { @apply max-w-[760px]; }
   .intake-group { @apply my-4 grid gap-4 rounded-[10px] bg-surface p-4; }
