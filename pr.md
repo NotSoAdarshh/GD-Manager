@@ -220,4 +220,8 @@ Run these checks against the sample dataset. Verify both what staff see and the 
 
 **5 December 2026 · Sidebar updated locally.** A subtle divider separates the lab name from the navigation links. The account footer uses the Lucide SquareArrowRightExit icon for Sign out, aligned opposite the display name.
 
+**5 December 2026 · Staff page layout updated locally.** On desktop, staff access and access requests sit alongside invitations and lab settings. Tablet and phone layouts use a single column.
+
+**5 December 2026 · New case layout updated locally.** The desktop form uses the available content width and shows the referring doctor and clinic reference side by side.
+
 **Next session.** Publish the automatic-refresh frontend and verify updates between two authenticated browser sessions. Verify staff approval in the live owner's Staff panel. Direct Supabase sign-up still uses email confirmation. Repeat the remaining hosted acceptance checks and validate the intake fields against one anonymized slip.

@@ -125,14 +125,16 @@ export default function CaseIntake({ entry, original, formHref, backHref, adding
 
   if (addingDoctor) return <DoctorForm doctors={doctors} onSave={selectDoctor} onCancel={closeDoctor} backLabel={`Back to ${title}`} />
 
+  const isNewCase = !entry && !original
+
   return (
     <>
-      <form className="max-w-[760px] [&_:is(input,select)]:user-invalid:border-[#ffb4ac]" onSubmit={submit}>
+      <form className={`${isNewCase ? 'min-[1024px]:max-w-none' : ''} max-w-[760px] [&_:is(input,select)]:user-invalid:border-[#ffb4ac]`} onSubmit={submit}>
         <a className="mb-3 inline-flex min-h-11 items-center" href={backHref}>{backHref === "#register" ? "Back to Register" : "Back to case"}</a>
         <h1>{title}</h1>
         {original && <p>Remake of {original.number}</p>}
-        <section className="my-4 grid gap-4 rounded-[10px] bg-surface p-4" aria-labelledby="intake-doctor">
-          <div className="flex flex-wrap items-center justify-between gap-3">
+        <section className={`my-4 grid gap-4 rounded-[10px] bg-surface p-4 ${isNewCase && doctors.length > 0 ? 'min-[1024px]:grid-cols-2' : ''}`} aria-labelledby="intake-doctor">
+          <div className="col-span-full flex flex-wrap items-center justify-between gap-3">
             <h2 id="intake-doctor">Doctor</h2>
             {!fixedDoctor && <a className="inline-flex min-h-10 w-fit items-center rounded-[6px] border border-solid px-3 py-2 font-semibold no-underline narrow:min-h-11 border-control-border bg-surface hover:bg-hover" href={inlineHref} onClick={() => { openedDoctor.current = true }}>Add doctor</a>}
           </div>
