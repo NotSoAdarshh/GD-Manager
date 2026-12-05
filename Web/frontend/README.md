@@ -1,8 +1,30 @@
 # GD Dental Lab frontend
 
+## Local development with hosted Supabase
+
+Use the hosted GD Dental Lab project to develop the frontend without running Supabase locally. In `Web/frontend/.env.development.local`, set:
+
+```dotenv
+VITE_SUPABASE_URL=https://azohlsyoulegfbewbjur.supabase.co
+VITE_SUPABASE_PUBLISHABLE_KEY=<hosted project publishable key>
+```
+
+Get the publishable key from the Supabase project dashboard. This ignored, development-only file takes precedence over `.env` when running Vite in development mode. Restart Vite after editing it. Use a hosted sample account for development.
+
+From `Web/frontend`:
+
+```sh
+npm install
+npm run dev -- --host 127.0.0.1 --port 5173 --strictPort
+```
+
+Open [the local app](http://127.0.0.1:5173/) and sign in with the existing sample account. Use the [deployed app](https://gd-manager.pages.dev) for account creation, staff invitations and password recovery. The hosted Edge Functions allow the deployed origin, and the hosted Auth configuration uses the deployed recovery URL.
+
+## Optional local Supabase stack
+
 Start the local Supabase backend from `Web/backend` and run `npm run status` to obtain its Project URL and Publishable Key. If using the native runtime, keep `SUPABASE_EXPERIMENTAL_STACK=true` in the backend shell. See the [backend setup](../backend/README.md) for provisioning the initial invited owner.
 
-In `Web/frontend/.env.local`, set the values printed for the **local** stack:
+Set `Web/frontend/.env.development.local` to the values printed for the **local** stack:
 
 ```dotenv
 VITE_SUPABASE_URL=http://127.0.0.1:54321

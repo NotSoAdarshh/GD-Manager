@@ -216,4 +216,8 @@ Run these checks against the sample dataset. Verify both what staff see and the 
 
 **Production Realtime enabled.** The Supabase publication now includes cases and doctors. Private dataset notifications cover edits, removals, work items, case history, and lab settings. The updated frontend removes manual refresh and is pending publication.
 
+**5 December 2026 · Hosted Supabase configured for local frontend development.** Vite uses the hosted project through an ignored development-only environment file. Use hosted sample accounts for development. Account creation, staff invitations and password recovery use the deployed web app under the existing origin and redirect settings. See [frontend setup](./Web/frontend/README.md#local-development-with-hosted-supabase).
+
+**5 December 2026 · Sidebar updated locally.** A subtle divider separates the lab name from the navigation links. The account footer uses the Lucide SquareArrowRightExit icon for Sign out, aligned opposite the display name.
+
 **Next session.** Publish the automatic-refresh frontend and verify updates between two authenticated browser sessions. Verify staff approval in the live owner's Staff panel. Direct Supabase sign-up still uses email confirmation. Repeat the remaining hosted acceptance checks and validate the intake fields against one anonymized slip.

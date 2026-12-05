@@ -162,6 +162,8 @@ GD Manager/
 
 ### 2. Frontend Setup
 
+For local frontend development against the hosted backend, use the [hosted Supabase setup](Web/frontend/README.md#local-development-with-hosted-supabase). The steps below are for the optional local Supabase stack.
+
 1. Navigate to the frontend directory:
    ```bash
    cd Web/frontend
@@ -169,11 +171,11 @@ GD Manager/
    ```
 
 2. Configure environment variables:
-   Copy `.env.example` to `.env`:
+   Copy `.env.example` to `.env.development.local`:
    ```bash
-   cp .env.example .env
+   cp .env.example .env.development.local
    ```
-   Update `.env` with your Supabase credentials:
+   Update `.env.development.local` with your local Supabase values:
    ```dotenv
    VITE_SUPABASE_URL=http://127.0.0.1:54321
    VITE_SUPABASE_PUBLISHABLE_KEY=your_supabase_publishable_or_anon_key
