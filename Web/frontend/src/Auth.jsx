@@ -94,13 +94,15 @@ export default function Auth({ page, accessError }) {
 
   return (
     <main className="grid min-h-dvh place-items-center px-5 py-10">
-      <section aria-labelledby="auth-title" className="w-full max-w-[400px]">
+      <section aria-labelledby="auth-title" className={`w-full max-w-[400px]${login || signup
+        ? ' relative isolate before:pointer-events-none before:absolute before:-inset-x-3 before:-inset-y-4 before:-z-10 before:rounded-[10px] before:border before:border-divider before:bg-rail sm:before:-inset-6'
+        : ''}`}>
         <p className="mb-5 border-b border-divider pb-4 text-base font-semibold">GD Dental Lab</p>
         <h1 id="auth-title" className="text-[28px]/[34px] font-semibold">{done ? 'Account access' : title}</h1>
         <p className="mt-2 mb-6 text-muted">
           {done || (signup ? 'Create an account to request staff access.' : login ? 'Use your lab staff account.'
             : reset ? 'Enter your account email to request a secure link.' : temporary ? 'Choose a password for your lab account.'
-              : invite && !hash ? 'Ask the lab owner for an invitation, then open the link in your email.'
+              : invite && !hash ? 'Ask the lab owner for a fresh invitation, then open the link in your email.'
                 : 'Continue to verify the link and choose your password.')}
         </p>
         {done ? (
@@ -141,11 +143,14 @@ export default function Auth({ page, accessError }) {
         {(error || accessError || (!client && canSubmit)) && <p role="alert" className="mt-4 rounded-lg bg-amber-surface p-3 text-amber-ink">
           {error || accessError || 'Authentication is unavailable. Contact the lab administrator.'}
         </p>}
-        {!done && <nav aria-label="Account options" className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3 text-muted">
+        {!done && <nav aria-label="Account options" className={login
+          ? 'mt-6 grid grid-cols-2 gap-3'
+          : 'mt-6 flex flex-wrap items-center gap-x-5 gap-y-3 text-muted'}>
           {login ? <>
-            <button type="button" onClick={() => { setRequestReset(true); setError('') }} className="min-h-11 underline">Forgot password?</button>
-            <a href={androidApp ? `${hostedWebOrigin}/signup` : '/signup'} className="underline">Create an account</a>
-            <a href="/auth/invite" className="underline">Invited to join?</a>
+            <button type="button" onClick={() => { setRequestReset(true); setError('') }}
+              className={`${accountActionClass} bg-red-600 hover:bg-red-500`}>Forgot password?</button>
+            <a href={androidApp ? `${hostedWebOrigin}/signup` : '/signup'}
+              className={`${accountActionClass} bg-surface hover:bg-hover`}>Create an account</a>
           </> : <>
             <a href="/login" className="inline-flex min-h-11 items-center gap-2 underline"><ArrowLeft size={15} /> Back to sign in</a>
             {invite && !hash && !temporary && <a href="/auth/recovery" className="underline">Request a password reset</a>}
@@ -157,3 +162,4 @@ export default function Auth({ page, accessError }) {
 }
 
 const fieldClass = 'min-h-11 w-full rounded-lg border border-control-border bg-surface px-3 text-ink'
+const accountActionClass = 'inline-flex min-h-11 items-center justify-center rounded-lg border border-control-border px-2 py-2 text-center font-semibold text-ink'

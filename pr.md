@@ -6,6 +6,10 @@ Read this file at the start of each project analysis. Keep this file current as 
 
 ## Current progress
 
+**5 December 2026 · Sign-in actions updated locally.** Forgot password and Create an account share an equal-width row, with a red background for password recovery. The public invitation help entry was removed. Opening the invitation route without a token shows sign-in, and emailed invitation links still open the acceptance form.
+
+**5 December 2026 · Sign-in and sign-up panels styled locally.** A near-black fill and subtle border separate the forms from the black canvas. Desktop and phone-width previews passed.
+
 **5 December 2026 · Frontend package version 1.4.0.** This version includes the mobile account header and floating navigation bar, plus direct doctor editing and owner-only removal from the directory. The directory actions use the same icons as the Register. The frontend package and lockfile are versioned together.
 
 **30 November 2026 · Web client connected to Supabase.** The register, Dashboard, doctor directory, case details and history now read from Supabase after sign-in. Case and doctor forms save through the existing database functions. The frontend fixture, fixed lab date, client-assigned case numbers and demo deletion were removed. Cancellation preserves records and history. The owner view uses the staff invitation function and the existing staff and settings operations.

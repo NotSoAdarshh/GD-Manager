@@ -11,7 +11,9 @@ const authPages = new Map([
   ['/auth/invite', 'invite'],
   ['/auth/recovery', 'recovery'],
 ])
-const authPage = authPages.get(path)
+const missingInviteToken = path === '/auth/invite' && !new URLSearchParams(window.location.hash.slice(1)).get('token_hash')
+if (missingInviteToken) window.history.replaceState(null, '', '/login')
+const authPage = missingInviteToken ? 'login' : authPages.get(path)
 
 window.addEventListener('gd-android-back', (event) => {
   const dialog = [...document.querySelectorAll('dialog[open]')].at(-1)
