@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">GD Dental Lab</string>
+    <string name="title_activity_main">GD Dental Lab</string>
+    <string name="package_name">com.gddentallab.manager</string>
+    <string name="custom_url_scheme">com.gddentallab.manager</string>
+</resources>

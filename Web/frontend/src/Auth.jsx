@@ -1,7 +1,11 @@
 import { useState } from 'react'
+import { Capacitor } from '@capacitor/core'
 import { createClient, isAuthRetryableFetchError } from '@supabase/supabase-js'
 import { ArrowLeft, Eye, EyeOff } from 'lucide-react'
 import { client, publishableKey, staffProfile, supabaseUrl } from './supabase'
+
+const androidApp = Capacitor.getPlatform() === 'android'
+const hostedWebOrigin = 'https://gd-manager.pages.dev'
 
 function openWorkspace() {
   if (window.location.pathname === '/') window.location.reload()
@@ -53,7 +57,7 @@ export default function Auth({ page, accessError }) {
         else openWorkspace()
       } else if (reset) {
         const { error } = await client.auth.resetPasswordForEmail(fields.get('email').trim(), {
-          redirectTo: new URL('/auth/recovery', window.location.origin).href,
+          redirectTo: new URL('/auth/recovery', androidApp ? hostedWebOrigin : window.location.origin).href,
         })
         if (isAuthRetryableFetchError(error) && error.status === 0) {
           throw new Error('Could not reach password recovery. Check your connection and try again.')
@@ -140,7 +144,7 @@ export default function Auth({ page, accessError }) {
         {!done && <nav aria-label="Account options" className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3 text-muted">
           {login ? <>
             <button type="button" onClick={() => { setRequestReset(true); setError('') }} className="min-h-11 underline">Forgot password?</button>
-            <a href="/signup" className="underline">Create an account</a>
+            <a href={androidApp ? `${hostedWebOrigin}/signup` : '/signup'} className="underline">Create an account</a>
             <a href="/auth/invite" className="underline">Invited to join?</a>
           </> : <>
             <a href="/login" className="inline-flex min-h-11 items-center gap-2 underline"><ArrowLeft size={15} /> Back to sign in</a>

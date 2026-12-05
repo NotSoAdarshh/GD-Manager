@@ -1,0 +1,9 @@
+{
+  "appId": "com.gddentallab.manager",
+  "appName": "GD Dental Lab",
+  "webDir": "dist-android",
+  "backgroundColor": "#000000",
+  "android": {
+    "path": "../../Android"
+  }
+}

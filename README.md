@@ -67,7 +67,7 @@ GD Dental Lab manufactures custom artificial teeth, bridges, crowns, dentures, a
 | **Backend & DB** | Supabase (PostgreSQL 15+) | Row-Level Security (RLS), custom PL/pgSQL database functions, and GoTrue Auth. |
 | **Edge Compute** | Supabase Edge Functions (Deno) | `invite-staff` endpoint for verified owner invitations and email delivery. |
 | **Hosting** | Cloudflare Pages | Automated continuous deployment for the frontend web application. |
-| **Mobile (Planned)** | Capacitor | Packaging the responsive web codebase for Android distribution. |
+| **Mobile (Prototype)** | Capacitor | [Android project and build setup](Android/README.md) for the shared React frontend. |
 
 ---
 
@@ -79,6 +79,7 @@ GD Manager/
 ├── pr.md                          # Comprehensive project reference, decision log & milestones
 ├── design.md                      # UI and UX layout, color palette, and component specification
 ├── AGENTS.md                      # Guidelines and rules for autonomous AI coding agents
+├── Android/                       # Capacitor Android project
 │
 └── Web/
     ├── frontend/                  # React 19 client application

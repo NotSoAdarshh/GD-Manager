@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowLeft, Plus } from 'lucide-react'
 import CustomWorkTypeDialog from './CustomWorkTypeDialog'
 import DoctorForm from './DoctorForm'
@@ -30,6 +30,7 @@ export default function CaseIntake({ entry, original, formHref, backHref, adding
   const workTypeDialog = useRef(null)
   const workTypeItem = useRef(null)
   const openedDoctor = useRef(false)
+  const edited = useRef(false)
   const submitted = useRef(false)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
@@ -56,10 +57,12 @@ export default function CaseIntake({ entry, original, formHref, backHref, adding
   }, [draft.items])
 
   function update(key, value) {
+    edited.current = true
     setDraft((previous) => ({ ...previous, [key]: value }))
   }
 
   function updateItem(id, key, value) {
+    edited.current = true
     setDraft((previous) => ({
       ...previous, items: previous.items.map((item) => item.id === id ? { ...item, [key]: value } : item),
     }))
@@ -77,27 +80,55 @@ export default function CaseIntake({ entry, original, formHref, backHref, adding
   }
 
   function addItem() {
+    edited.current = true
     const id = crypto.randomUUID()
     pendingItem.current = id
     setDraft((previous) => ({ ...previous, items: [...previous.items, newItem(id)] }))
+  }
+
+  function removeItem(id) {
+    edited.current = true
+    setDraft((previous) => ({ ...previous, items: previous.items.filter((item) => item.id !== id) }))
   }
 
   const title = entry ? 'Edit case' : original ? 'New remake' : 'New case'
   const [formPath, formQuery] = formHref.split('?')
   const inlineHref = `${formPath}/add-doctor${formQuery ? `?${formQuery}` : ''}`
 
-  function closeDoctor() {
+  const closeDoctor = useCallback(() => {
+    if (submitted.current) return
     if (openedDoctor.current) {
       window.history.back()
     } else {
       openedDoctor.current = true
       window.location.replace(formHref)
     }
-  }
+  }, [formHref])
+
+  useEffect(() => {
+    function handleBack(event) {
+      if (event.defaultPrevented) return
+      if (submitted.current) {
+        event.preventDefault()
+      } else if (addingDoctor) {
+        event.preventDefault()
+        closeDoctor()
+      } else if (edited.current && !window.confirm('Discard unsaved changes to this case?')) {
+        event.preventDefault()
+      }
+    }
+    window.addEventListener('gd-android-back', handleBack)
+    return () => window.removeEventListener('gd-android-back', handleBack)
+  }, [addingDoctor, closeDoctor])
 
   async function selectDoctor(doctor) {
-    const saved = await onAddDoctor(doctor)
-    update('doctorId', saved.id)
+    submitted.current = true
+    try {
+      const saved = await onAddDoctor(doctor)
+      update('doctorId', saved.id)
+    } finally {
+      submitted.current = false
+    }
     closeDoctor()
   }
 
@@ -183,7 +214,7 @@ export default function CaseIntake({ entry, original, formHref, backHref, adding
                   {itemFields.map(([key, label]) => <TextField key={key} label={label} value={item[key]} onChange={(value) => updateItem(item.id, key, value)} />)}
                 </div>
               </details>
-              {draft.items.length > 1 && <button type="button" onClick={() => update('items', draft.items.filter(({ id }) => id !== item.id))}>
+              {draft.items.length > 1 && <button type="button" onClick={() => removeItem(item.id)}>
                 Remove item {index + 1}
               </button>}
             </fieldset>
