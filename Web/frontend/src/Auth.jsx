@@ -97,8 +97,11 @@ export default function Auth({ page, accessError }) {
       <section aria-labelledby="auth-title" className={`w-full max-w-[400px]${login || signup
         ? ' relative isolate before:pointer-events-none before:absolute before:-inset-x-3 before:-inset-y-4 before:-z-10 before:rounded-[10px] before:border before:border-divider before:bg-rail sm:before:-inset-6'
         : ''}`}>
-        <p className="mb-5 border-b border-divider pb-4 text-base font-semibold">GD Dental Lab</p>
-        <h1 id="auth-title" className="text-[28px]/[34px] font-semibold">{done ? 'Account access' : title}</h1>
+        <p className="mb-5 flex items-center gap-2 border-b border-divider pb-4 text-base font-semibold">
+          <img src="/gd-logo.png" alt="" width="28" height="28" className="size-7 shrink-0 object-contain" />
+          GD Dental Lab
+        </p>
+        <h1 id="auth-title" className="page-title text-[28px]/[34px] font-semibold">{done ? 'Account access' : title}</h1>
         <p className="mt-2 mb-6 text-muted">
           {done || (signup ? 'Create an account to request staff access.' : login ? 'Use your lab staff account.'
             : reset ? 'Enter your account email to request a secure link.' : temporary ? 'Choose a password for your lab account.'

@@ -1,4 +1,6 @@
+import { useRef } from 'react'
 import { BookOpenText, createLucideIcon, LayoutGrid, SquareArrowRightExit, UserRoundGroup } from 'lucide-react'
+import SignOutDialog from './SignOutDialog'
 
 // Lucide 1.87.0 (ISC), https://github.com/lucide-icons/lucide/blob/1.87.0/icons/user-round-stethoscope.svg
 const UserRoundStethoscope = createLucideIcon('UserRoundStethoscope', [
@@ -31,17 +33,21 @@ function Navigation({ section, owner, className }) {
   )
 }
 
-function AccountControls({ profile, onSignOut }) {
+function AccountControls({ profile, onSignOut, showLogo }) {
   return (
     <>
-      <div className="min-w-0">
-        <span className="block truncate font-semibold" title={profile.display_name}>{profile.display_name}</span>
-        {profile.dataset === 'sample' && <span className="block text-[13px]/[18px] text-muted">Sample data</span>}
+      <div className="flex min-w-0 items-center gap-2">
+        {showLogo && <img src="/gd-logo.png" alt="GD Dental Lab" width="28" height="28" className="size-7 shrink-0 object-contain" />}
+        <div className="min-w-0">
+          <span className="block truncate font-semibold" title={profile.display_name}>{profile.display_name}</span>
+          {profile.dataset === 'sample' && <span className="block text-[13px]/[18px] text-muted">Sample data</span>}
+        </div>
       </div>
       <button
         type="button"
         className="grid size-10 shrink-0 place-items-center bg-transparent p-0 narrow:size-11"
         aria-label="Sign out"
+        aria-haspopup="dialog"
         title="Sign out"
         onClick={onSignOut}
       >
@@ -52,21 +58,27 @@ function AccountControls({ profile, onSignOut }) {
 }
 
 export default function AppShell({ section, isForm, owner, profile, onSignOut, children }) {
+  const signOutDialog = useRef(null)
+  const requestSignOut = () => signOutDialog.current.showModal()
+
   return (
     <div className="grid min-h-dvh grid-cols-[216px_minmax(0,1fr)] tablet:grid-cols-[160px_minmax(0,1fr)] narrow:flex narrow:flex-col">
       <header className="hidden items-center justify-between gap-3 border-b border-divider bg-rail pt-[calc(8px+var(--safe-top))] pb-2 pl-[max(16px,var(--safe-left))] pr-[max(16px,var(--safe-right))] narrow:flex" aria-label="Signed-in account">
-        <AccountControls profile={profile} onSignOut={onSignOut} />
+        <AccountControls profile={profile} onSignOut={requestSignOut} showLogo />
       </header>
       <aside className="bg-rail narrow:hidden">
         <div className="sticky top-0 flex min-h-dvh flex-col px-3 pt-[calc(24px+var(--safe-top))] pb-6">
-          <span className="mb-3 block border-b border-divider px-3 pb-3 font-bold">GD Dental Lab</span>
+          <span className="mb-3 flex items-center gap-2 border-b border-divider px-3 pb-3 font-bold tablet:px-1">
+            <img src="/gd-logo.png" alt="" width="24" height="24" className="size-6 shrink-0 object-contain" />
+            GD Dental Lab
+          </span>
           <Navigation section={section} owner={owner} className="grid gap-1" />
           <section className="mt-auto flex items-center justify-between gap-2 border-t border-divider px-3 pt-3" aria-label="Signed-in account">
-            <AccountControls profile={profile} onSignOut={onSignOut} />
+            <AccountControls profile={profile} onSignOut={requestSignOut} />
           </section>
         </div>
       </aside>
-      <main className={`min-w-0 px-8 pt-[calc(24px+var(--safe-top))] pb-8 tablet:px-6 narrow:flex-1 narrow:pt-4 narrow:pl-[max(16px,var(--safe-left))] narrow:pr-[max(16px,var(--safe-right))] ${isForm ? 'narrow:pb-[max(24px,var(--safe-bottom))]' : 'narrow:pb-[calc(80px+var(--safe-bottom))] compact-narrow:pb-6'}`}>
+      <main className={`workspace-content min-w-0 px-8 pt-[calc(24px+var(--safe-top))] pb-8 tablet:px-6 narrow:flex-1 narrow:pt-4 narrow:pl-[max(16px,var(--safe-left))] narrow:pr-[max(16px,var(--safe-right))] ${isForm ? 'narrow:pb-[max(24px,var(--safe-bottom))]' : 'narrow:pb-[calc(80px+var(--safe-bottom))] compact-narrow:pb-6'}`}>
         {children}
       </main>
       {!isForm && (
@@ -76,8 +88,10 @@ export default function AppShell({ section, isForm, owner, profile, onSignOut, c
             owner={owner}
             className="pointer-events-auto mx-auto flex max-w-[480px] gap-1 rounded-[12px] border border-divider bg-surface p-1"
           />
+          <div aria-hidden="true" className="pointer-events-auto absolute inset-x-0 bottom-0 h-[calc(12px+var(--safe-bottom))] touch-none compact-narrow:hidden" />
         </div>
       )}
+      <SignOutDialog dialogRef={signOutDialog} onSignOut={onSignOut} />
     </div>
   )
 }

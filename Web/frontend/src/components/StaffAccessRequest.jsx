@@ -1,10 +1,12 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { client } from '../supabase'
+import SignOutDialog from './SignOutDialog'
 
 export default function StaffAccessRequest() {
   const [status, setStatus] = useState(undefined)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const signOutDialog = useRef(null)
 
   useEffect(() => {
     let current = true
@@ -37,7 +39,7 @@ export default function StaffAccessRequest() {
   return (
     <main className="grid min-h-dvh place-items-center px-5 py-10">
       <section className="grid w-full max-w-[400px] gap-4" aria-labelledby="staff-access-title">
-        <h1 id="staff-access-title" className="text-[28px]/[34px] font-semibold">Staff access</h1>
+        <h1 id="staff-access-title" className="page-title text-[28px]/[34px] font-semibold">Staff access</h1>
         <p role="status" className="text-muted">
           {status === 'pending' ? 'Your request is awaiting review by a lab owner.'
             : status === 'rejected' ? 'Your request was declined. Contact the lab owner if you have questions.'
@@ -55,8 +57,10 @@ export default function StaffAccessRequest() {
             <button type="button" className="min-h-11 underline" onClick={() => window.location.reload()}>
               {status === 'approved' ? 'Open lab' : 'Check status'}
             </button>}
-          <button type="button" className="min-h-11 underline" onClick={signOut}>Sign out</button>
+          <button type="button" className="min-h-11 underline" aria-haspopup="dialog"
+            onClick={() => signOutDialog.current.showModal()}>Sign out</button>
         </div>
+        <SignOutDialog dialogRef={signOutDialog} onSignOut={signOut} />
       </section>
     </main>
   )

@@ -6,6 +6,10 @@ Read this file at the start of each project analysis. Keep this file current as 
 
 ## Current progress
 
+**5 December 2026 · Staff title spacing aligned with Doctors.** Both pages use the same title height and divider position, with 24 px between the divider and content on wider screens and 16 px on phones. Browser checks passed at four widths.
+
+**5 December 2026 · Sign-out, page titles, mobile navigation and logo updated locally.** Sign-out asks for confirmation, title rows use the existing divider color, and the space below the floating bar intercepts taps that would otherwise reach the page. The supplied logo appears in the app, browser tab and Android launcher. Browser checks passed and the debug APK was rebuilt.
+
 **5 December 2026 · Sign-in actions updated locally.** Forgot password and Create an account share an equal-width row, with a red background for password recovery. The public invitation help entry was removed. Opening the invitation route without a token shows sign-in, and emailed invitation links still open the acceptance form.
 
 **5 December 2026 · Sign-in and sign-up panels styled locally.** A near-black fill and subtle border separate the forms from the black canvas. Desktop and phone-width previews passed.
@@ -96,6 +100,8 @@ Doctor fields are name and clinic (required), plus optional phone and email. Dea
 **Use React with JavaScript and one hosted Supabase project.** The build uses Vite, Capacitor for Android, and hosted Supabase. One responsive set of forms, validation and register screens keeps the two clients consistent. Ship the web build to an HTTPS static host. Bundle those same web assets in a signed Android package and test install and update on the lab’s phone. Build for internal distribution first, subject to the owner’s preference. Read Android safe-area insets from the variables Capacitor provides, with `env(safe-area-inset-*)` as the fallback, because older Android WebViews report wrong values. [Capacitor Android documentation](https://capacitorjs.com/docs/android)
 
 ### Android implementation plan
+
+**5 December 2026 · Android packages synced with the current web frontend.** The debug and unsigned release APKs include the current title spacing, sign-out confirmation, mobile tap guard and GD Dental Lab logo. The debug APK signature and the frontend assets in both packages were verified.
 
 **5 December 2026 · Android prototype scaffolded.** Capacitor 9.1 packages the shared Vite frontend into the native project at `Android/`. The provisional app ID is `com.gddentallab.manager`. The Android bundle builds and syncs with the hosted Supabase configuration. Android recovery requests use the hosted recovery URL, and the sign-in screen links to hosted account creation. Debug APK assembly requires the Android SDK and JDK. Device verification, native owner invitations and draft restoration are pending. [Android build instructions](./Android/README.md) · [Capacitor 9.1 release](https://github.com/ionic-team/capacitor/releases/tag/9.1.0)
 

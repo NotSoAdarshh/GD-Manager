@@ -29,7 +29,7 @@ export default function DoctorDirectory({ doctors, onOpen, onRemove, busy }) {
 
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="page-title-row flex flex-wrap items-center justify-between gap-3">
         <h1>Doctors</h1>
         <a className="inline-flex min-h-10 w-fit items-center gap-2 rounded-[6px] border border-solid px-3 py-2 font-semibold no-underline narrow:min-h-11 border-transparent bg-action text-rail hover:bg-ink" href="#doctors/new">
           <Plus className="shrink-0" size={16} aria-hidden="true" />Add doctor

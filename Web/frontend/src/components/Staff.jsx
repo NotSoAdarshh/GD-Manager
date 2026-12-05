@@ -85,10 +85,12 @@ export default function Staff({ profile, clock, onMutate }) {
 
   return (
     <section className="[&_:is(input,select)]:user-invalid:border-[#ffb4ac]">
-      <h1>Staff and settings</h1>
+      <header className="page-title-row">
+        <h1 className="flex min-h-10 items-center narrow:min-h-11">Staff and settings</h1>
+      </header>
       {notice && <p role="status">{notice}</p>}
       {error && <p role="alert">{error}</p>}
-      <div className="mt-4 grid items-start gap-4 min-[1024px]:grid-cols-2">
+      <div className="mt-6 grid items-start gap-4 narrow:mt-4 min-[1024px]:grid-cols-2">
         <div className="grid min-w-0 gap-4">
           {profile.dataset === 'live' && <section className="grid gap-4 rounded-[10px] bg-surface p-4" aria-labelledby="staff-requests-title">
             <h2 id="staff-requests-title">Staff access requests</h2>

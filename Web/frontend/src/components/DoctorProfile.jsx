@@ -14,7 +14,7 @@ export default function DoctorProfile({ doctor, entries, onOpenCase, titleRef, h
       <a className="mb-3 inline-flex min-h-11 items-center gap-2" href="#doctors">
         <ArrowLeft className="shrink-0" size={16} aria-hidden="true" />Back to Doctors
       </a>
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="page-title-row flex flex-wrap items-center justify-between gap-3">
         <h1 ref={titleRef} tabIndex={-1}>{doctor.name}</h1>
         {doctor.active !== false && <a className="inline-flex min-h-10 w-fit items-center gap-2 rounded-[6px] border border-solid px-3 py-2 font-semibold no-underline narrow:min-h-11 border-transparent bg-action text-rail hover:bg-ink" href={`#new-case?doctor=${encodeURIComponent(doctor.id)}`}>
           <Plus className="shrink-0" size={16} aria-hidden="true" />New case
