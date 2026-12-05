@@ -3,6 +3,7 @@ import { Capacitor } from '@capacitor/core'
 import { createClient, isAuthRetryableFetchError } from '@supabase/supabase-js'
 import { ArrowLeft, Eye, EyeOff } from 'lucide-react'
 import { client, publishableKey, staffProfile, supabaseUrl } from './supabase'
+import { usePageMotion } from './usePageMotion'
 
 const androidApp = Capacitor.getPlatform() === 'android'
 const hostedWebOrigin = 'https://gd-manager.pages.dev'
@@ -27,6 +28,7 @@ export default function Auth({ page, accessError }) {
   const canSubmit = login || signup || reset || hash || temporary
   const title = signup ? 'Create an account' : login ? 'Sign in' : temporary ? 'Set your password'
     : reset ? 'Reset your password' : invite ? 'Accept your invitation' : 'Continue password recovery'
+  const contentRef = usePageMotion(done || title)
 
   async function submit(event) {
     event.preventDefault()
@@ -94,7 +96,7 @@ export default function Auth({ page, accessError }) {
 
   return (
     <main className="grid min-h-dvh place-items-center px-5 py-10">
-      <section aria-labelledby="auth-title" className={`w-full max-w-[400px]${login || signup
+      <section ref={contentRef} aria-labelledby="auth-title" className={`w-full max-w-[400px]${login || signup
         ? ' relative isolate before:pointer-events-none before:absolute before:-inset-x-3 before:-inset-y-4 before:-z-10 before:rounded-[10px] before:border before:border-divider before:bg-rail sm:before:-inset-6'
         : ''}`}>
         <p className="mb-5 flex items-center gap-2 border-b border-divider pb-4 text-base font-semibold">

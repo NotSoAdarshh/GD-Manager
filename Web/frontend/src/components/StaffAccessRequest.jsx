@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { client } from '../supabase'
+import { usePageMotion } from '../usePageMotion'
 import SignOutDialog from './SignOutDialog'
 
 export default function StaffAccessRequest() {
@@ -7,6 +8,7 @@ export default function StaffAccessRequest() {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const signOutDialog = useRef(null)
+  const contentRef = usePageMotion(status)
 
   useEffect(() => {
     let current = true
@@ -38,7 +40,7 @@ export default function StaffAccessRequest() {
 
   return (
     <main className="grid min-h-dvh place-items-center px-5 py-10">
-      <section className="grid w-full max-w-[400px] gap-4" aria-labelledby="staff-access-title">
+      <section ref={contentRef} className="grid w-full max-w-[400px] gap-4" aria-labelledby="staff-access-title">
         <h1 id="staff-access-title" className="page-title text-[28px]/[34px] font-semibold">Staff access</h1>
         <p role="status" className="text-muted">
           {status === 'pending' ? 'Your request is awaiting review by a lab owner.'

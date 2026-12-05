@@ -69,10 +69,7 @@ export default function DoctorDirectory({ doctors, onOpen, onRemove, busy }) {
       ) : (
         <div className="max-w-[760px] border-t border-solid border-divider py-6 [&_button]:mt-3">
           <h2>{search ? 'No matches' : 'No doctors yet'}</h2>
-          {search ? <button type="button" onClick={() => setQuery('')}>Clear search</button> :
-            <a className="inline-flex min-h-10 w-fit items-center gap-2 rounded-[6px] border border-solid px-3 py-2 font-semibold no-underline narrow:min-h-11 border-control-border bg-surface hover:bg-hover" href="#doctors/new">
-              <Plus className="shrink-0" size={16} aria-hidden="true" />Add doctor
-            </a>}
+          {search && <button type="button" onClick={() => setQuery('')}>Clear search</button>}
         </div>
       )}
       {onRemove && <dialog ref={removalDialog} className="fixed inset-0 m-auto h-fit w-[calc(100%-32px)] max-w-[400px] rounded-[10px] bg-surface p-6 text-ink backdrop:bg-black/60"

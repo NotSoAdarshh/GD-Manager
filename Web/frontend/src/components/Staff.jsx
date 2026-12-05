@@ -88,7 +88,7 @@ export default function Staff({ profile, clock, onMutate }) {
       <header className="page-title-row">
         <h1 className="flex min-h-10 items-center narrow:min-h-11">Staff and settings</h1>
       </header>
-      {notice && <p role="status">{notice}</p>}
+      {notice && <p role="status" className="motion-feedback">{notice}</p>}
       {error && <p role="alert">{error}</p>}
       <div className="mt-6 grid items-start gap-4 narrow:mt-4 min-[1024px]:grid-cols-2">
         <div className="grid min-w-0 gap-4">

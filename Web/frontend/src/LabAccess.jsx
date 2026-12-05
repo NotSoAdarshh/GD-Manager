@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import App from './App'
 import Auth from './Auth'
 import StaffAccessRequest from './components/StaffAccessRequest'
+import { clearCaseReminders } from './caseReminders'
 import { client, staffProfile } from './supabase'
 
 export default function LabAccess() {
@@ -52,6 +53,10 @@ export default function LabAccess() {
       subscription.unsubscribe()
     }
   }, [])
+
+  useEffect(() => {
+    if (access === null || access?.applicantId) void clearCaseReminders()
+  }, [access])
 
   if (client && access === undefined) return <main className="min-w-0 px-8 pt-[calc(24px+var(--safe-top))] pb-8 tablet:px-6 narrow:flex-1 narrow:pt-[calc(16px+var(--safe-top))] narrow:pb-[calc(120px+var(--safe-bottom))] narrow:pl-[max(16px,var(--safe-left))] narrow:pr-[max(16px,var(--safe-right))] compact-narrow:pb-6" role="status">Checking your session…</main>
   if (!access) return <Auth page="login" accessError={error} />

@@ -1,5 +1,6 @@
 import { useRef } from 'react'
 import { BookOpenText, createLucideIcon, LayoutGrid, SquareArrowRightExit, UserRoundGroup } from 'lucide-react'
+import { usePageMotion } from '../usePageMotion'
 import SignOutDialog from './SignOutDialog'
 
 // Lucide 1.87.0 (ISC), https://github.com/lucide-icons/lucide/blob/1.87.0/icons/user-round-stethoscope.svg
@@ -57,8 +58,9 @@ function AccountControls({ profile, onSignOut, showLogo }) {
   )
 }
 
-export default function AppShell({ section, isForm, owner, profile, onSignOut, children }) {
+export default function AppShell({ section, page = section, isForm, owner, profile, onSignOut, children }) {
   const signOutDialog = useRef(null)
+  const contentRef = usePageMotion(page)
   const requestSignOut = () => signOutDialog.current.showModal()
 
   return (
@@ -78,7 +80,7 @@ export default function AppShell({ section, isForm, owner, profile, onSignOut, c
           </section>
         </div>
       </aside>
-      <main className={`workspace-content min-w-0 px-8 pt-[calc(24px+var(--safe-top))] pb-8 tablet:px-6 narrow:flex-1 narrow:pt-4 narrow:pl-[max(16px,var(--safe-left))] narrow:pr-[max(16px,var(--safe-right))] ${isForm ? 'narrow:pb-[max(24px,var(--safe-bottom))]' : 'narrow:pb-[calc(80px+var(--safe-bottom))] compact-narrow:pb-6'}`}>
+      <main ref={contentRef} className={`workspace-content min-w-0 px-8 pt-[calc(24px+var(--safe-top))] pb-8 tablet:px-6 narrow:flex-1 narrow:pt-4 narrow:pl-[max(16px,var(--safe-left))] narrow:pr-[max(16px,var(--safe-right))] ${isForm ? 'narrow:pb-[max(24px,var(--safe-bottom))]' : 'narrow:pb-[calc(80px+var(--safe-bottom))] compact-narrow:pb-6'}`}>
         {children}
       </main>
       {!isForm && (

@@ -15,6 +15,7 @@ export default function Register({ entries, workTypes, onOpen, onCancelCase, ini
   const { search, view, doctor, status, workType, due } = filters
   const query = search.trim().toLowerCase()
   const filterCount = [doctor, status, workType, due].filter(Boolean).length
+  const emptyRegister = entries.length === 0 && !query && !filterCount
   const cases = entries
     .filter((entry) => {
       const open = entry.status !== 'Delivered' && entry.status !== 'Cancelled'
@@ -57,7 +58,7 @@ export default function Register({ entries, workTypes, onOpen, onCancelCase, ini
           onClick={() => setShowFilters(!showFilters)}>
           Filters{filterCount > 0 && ` (${filterCount})`}
         </button>
-        <div id="case-filters" className={`grid grid-cols-[repeat(4,minmax(0,220px))] gap-3 narrow:grid-cols-[minmax(0,1fr)] ${showFilters ? 'narrow:grid' : 'narrow:hidden'}`}>
+        <div id="case-filters" data-expanded={showFilters} className={`register-filters grid grid-cols-[repeat(4,minmax(0,220px))] gap-3 narrow:grid-cols-[minmax(0,1fr)] ${showFilters ? 'narrow:grid' : 'narrow:hidden'}`}>
           <label className="grid min-w-0 gap-1 font-semibold [&_:is(select,input,textarea)]:w-full [&_:is(select,input,textarea)]:min-w-0 [&_:is(select,input,textarea)]:font-normal">Doctor
             <select value={doctor} onChange={(event) => updateFilter('doctor', event.target.value)}>
               <option value="">All doctors</option>
@@ -84,8 +85,8 @@ export default function Register({ entries, workTypes, onOpen, onCancelCase, ini
       <p className="text-[13px]/[18px] text-muted mx-0 mt-0 mb-2" role="status">{cases.length} {cases.length === 1 ? 'case' : 'cases'}</p>
       {cases.length === 0 ? (
         <div className="max-w-[760px] border-t border-solid border-divider py-6 [&_button]:mt-3">
-          <h2>{view === 'Due today' && !query && !filterCount ? 'No open cases due today' : !entries.length && !query && !filterCount ? 'No cases yet' : 'No matches'}</h2>
-          {!entries.length && !query && !filterCount ? <a className="inline-flex items-center gap-2" href="#new-case"><Plus className="shrink-0" size={16} aria-hidden="true" />New case</a> :
+          <h2>{view === 'Due today' && !query && !filterCount ? 'No open cases due today' : emptyRegister ? 'No cases yet' : 'No matches'}</h2>
+          {!emptyRegister &&
             <button type="button" onClick={() => setFilters(initialFilters)}>Clear filters</button>}
         </div>
       ) : (

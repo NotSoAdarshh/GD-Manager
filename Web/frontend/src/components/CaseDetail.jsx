@@ -39,7 +39,7 @@ export default function CaseDetail({ entry, detailTitle, backHref, editHref, onC
       <dl className="my-6 flex flex-wrap gap-x-8 gap-y-4 rounded-[10px] bg-surface p-4 [&_dt]:text-muted [&_dd]:mx-0 [&_dd]:mt-1 [&_dd]:mb-0 [&_a]:wrap-anywhere">
         <div><dt>Clinic reference</dt><dd>{entry.clinicReference}</dd></div>
         <div><dt>Due date</dt><dd><DueDate entry={entry} /></dd></div>
-        <div><dt>Status</dt><dd tabIndex={-1} ref={status} role="status"><Badge>{entry.status}</Badge></dd></div>
+        <div><dt>Status</dt><dd tabIndex={-1} ref={status} role="status"><span className="motion-feedback inline-block" key={entry.status}><Badge>{entry.status}</Badge></span></dd></div>
       </dl>
       {entry.status === 'On hold' && entry.holdReason && <p><strong>Hold reason:</strong> {entry.holdReason}</p>}
       <div className="mb-6 flex flex-wrap items-center gap-3">

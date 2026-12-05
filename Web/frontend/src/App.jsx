@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import AppShell from './components/AppShell'
+import { clearCaseReminders, syncCaseReminders } from './caseReminders'
 import CaseDetail from './components/CaseDetail'
 import CaseIntake from './components/CaseIntake'
 import Dashboard from './components/Dashboard'
@@ -97,10 +98,15 @@ export default function App({ profile }) {
       if (denied) {
         setLab(emptyLab)
         setDetail(null)
+        void clearCaseReminders()
       }
       setLoadError(denied ? failure.message : 'Lab records could not be loaded. Check your connection and try again.')
     }
   }, [])
+
+  useEffect(() => {
+    if (clock) void syncCaseReminders(caseEntries, clock)
+  }, [caseEntries, clock])
 
   useEffect(() => {
     function onVisible() {
@@ -306,11 +312,14 @@ export default function App({ profile }) {
   async function signOut() {
     const { error } = await client.auth.signOut({ scope: 'local' })
     if (error) setActionError('Could not sign out. Check your connection and try again.')
-    else window.location.replace('/login')
+    else {
+      await clearCaseReminders()
+      window.location.replace('/login')
+    }
   }
 
   return (
-    <AppShell isForm={isIntake || addingDoctor || Boolean(editingDoctor)} owner={owner} profile={profile} onSignOut={signOut}
+    <AppShell page={path || '#register'} isForm={isIntake || addingDoctor || Boolean(editingDoctor)} owner={owner} profile={profile} onSignOut={signOut}
       section={isStaff ? 'staff' : isDashboard ? 'dashboard' : isDirectory || profileDoctor || addingDoctor || editingDoctor ? 'doctors' : 'register'}>
       {loadError && <p role="alert">{loadError}</p>}
       {actionError && <p role="alert">{actionError}</p>}

@@ -1,5 +1,8 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
+    <string name="case_reminder_channel">Case reminders</string>
+    <string name="case_reminder_title">Cases due today</string>
+    <string name="case_reminder_message">Open the Register to review the lab’s cases due today.</string>
     <string name="app_name">GD Dental Lab</string>
     <string name="title_activity_main">GD Dental Lab</string>
     <string name="package_name">com.gddentallab.manager</string>
