@@ -6,6 +6,8 @@ Read this file at the start of each project analysis. Keep this file current as 
 
 ## Current progress
 
+**5 December 2026 · Frontend package version 1.4.0.** This version includes the mobile account header and floating navigation bar, plus direct doctor editing and owner-only removal from the directory. The directory actions use the same icons as the Register. The frontend package and lockfile are versioned together.
+
 **30 November 2026 · Web client connected to Supabase.** The register, Dashboard, doctor directory, case details and history now read from Supabase after sign-in. Case and doctor forms save through the existing database functions. The frontend fixture, fixed lab date, client-assigned case numbers and demo deletion were removed. Cancellation preserves records and history. The owner view uses the staff invitation function and the existing staff and settings operations.
 
 **Local verification.** A native Supabase stack and the Vite frontend passed browser checks for invitation acceptance, password sign-in, owner authenticator enrollment, inline doctor creation, two-item intake, reload persistence, case edits, notes, hold and resume, delivery, password recovery, sign-out and switching between isolated sample and live accounts. Cancellation also passed at 360 px. Database checks verified write idempotency, stale version rejection and anonymous access denial. The experimental native gateway returned 404 for `invite-staff`. The same JavaScript function accepted an owner invitation from the browser when served separately with Deno against the local Supabase project.
@@ -227,5 +229,9 @@ Run these checks against the sample dataset. Verify both what staff see and the 
 **5 December 2026 · Mobile account controls moved to the top locally.** Narrow signed-in screens show the name, optional Sample data label and Sign out icon in a header above the page. Navigation stays at the bottom and is hidden on case and doctor forms. Desktop and tablet keep the account controls in the sidebar footer.
 
 **5 December 2026 · Floating mobile navigation implemented locally.** The bottom bar uses a rounded dark surface with space around it and above the device safe area. It follows the existing navigation behavior on forms and short or landscape screens.
+
+**5 December 2026 · Doctor directory actions added locally.** Staff can open the existing edit form from a directory row. Owners can remove an active doctor after confirming. The row actions use the same pencil and removal icons as the Register. Removal marks the doctor inactive for new cases and keeps their profile and case history available for review and reactivation.
+
+**5 December 2026 · Navigation and action icons added locally.** The sidebar shows Lucide icons alongside Dashboard, Register, Doctors and Staff. Back to Doctors and Back to Register use a left arrow and the same plain-text styling. Add doctor and New case use a plus. The floating mobile navigation keeps its text labels.
 
 **Next session.** Publish the automatic-refresh frontend and verify updates between two authenticated browser sessions. Verify staff approval in the live owner's Staff panel. Direct Supabase sign-up still uses email confirmation. Repeat the remaining hosted acceptance checks and validate the intake fields against one anonymized slip.

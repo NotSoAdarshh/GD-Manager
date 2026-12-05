@@ -1,3 +1,4 @@
+import { Plus } from 'lucide-react'
 import { Badge, DueDate } from './CaseDisplay'
 
 export default function Dashboard({ entries, titleRef, onOpenCase }) {
@@ -22,7 +23,9 @@ export default function Dashboard({ entries, titleRef, onOpenCase }) {
         <section aria-labelledby="work-overview">
           <div className="flex flex-wrap items-center justify-between gap-3 min-h-11">
             <h2 id="work-overview">Work overview</h2>
-            <a className="inline-flex min-h-10 w-fit items-center rounded-[6px] border border-solid px-3 py-2 font-semibold no-underline narrow:min-h-11 border-transparent bg-action text-rail hover:bg-ink" href="#new-case">New case</a>
+            <a className="inline-flex min-h-10 w-fit items-center gap-2 rounded-[6px] border border-solid px-3 py-2 font-semibold no-underline narrow:min-h-11 border-transparent bg-action text-rail hover:bg-ink" href="#new-case">
+              <Plus className="shrink-0" size={16} aria-hidden="true" />New case
+            </a>
           </div>
           <ul className="mx-0 mt-3 mb-0 list-none p-0 grid grid-cols-3 border-y border-solid border-divider narrow:grid-cols-1 [&_li+li]:border-l [&_li+li]:border-solid [&_li+li]:border-divider [&_li+li]:narrow:border-l-0 [&_li+li]:narrow:border-t">
             {views.map(({ label, count, href }) => (

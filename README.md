@@ -4,6 +4,11 @@ A streamlined, full-stack dental laboratory management application built to trac
 
 Deployed on Cloudflare Pages: [https://gd-manager.pages.dev](https://gd-manager.pages.dev)
 
+## Frontend 1.4.0
+
+- On phones, the signed-in name and sign-out button sit in the header. A floating bottom bar holds the navigation links and is hidden on case and doctor forms.
+- In Doctors, the same pencil and removal icons used in the Register open the edit form and the owner-only removal confirmation. Removing a doctor makes them unavailable for new cases and preserves their profile, existing cases, and history. Owners can reactivate the doctor from their profile.
+
 ---
 
 ## Overview

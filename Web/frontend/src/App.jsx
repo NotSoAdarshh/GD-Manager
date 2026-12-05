@@ -278,6 +278,10 @@ export default function App({ profile }) {
     window.location.hash = doctorHref(saved.id)
   }
 
+  function setDoctorActive(doctor, active) {
+    return mutate('set_doctor_active', { p_doctor_id: doctor.id, p_expected_version: doctor.version, p_active: active })
+  }
+
   async function saveCase(draft) {
     const target = editingCase && { ...editingCase, version: draft.expectedVersion }
     const remake = original && { ...original, version: draft.expectedVersion }
@@ -322,7 +326,8 @@ export default function App({ profile }) {
         <Register key={registerRequest.revision} initialView={registerRequest.view} entries={caseEntries} workTypes={workTypes} onCancelCase={(entry, reason) => transition(entry, 'cancel', reason)} onOpen={(event) => rememberLink(event, caseReturn, '#register')} />
       </section>
       <section hidden={!isDirectory} aria-label="Doctor directory">
-        <DoctorDirectory doctors={doctors} onOpen={(event) => rememberLink(event, doctorReturn, '#doctors')} />
+        <DoctorDirectory doctors={doctors} onOpen={(event) => rememberLink(event, doctorReturn, '#doctors')}
+          onRemove={owner ? (doctor) => setDoctorActive(doctor, false) : undefined} busy={busy} />
       </section>
       {isIntake && (
         <CaseIntake key={editingCase?.number ?? "new-case"} entry={editingCase} original={original} backHref={editReturnHref}
@@ -335,7 +340,7 @@ export default function App({ profile }) {
           titleRef={profileTitle} onToggleActive={owner && profileDoctor ? async () => {
             setActionError('')
             try {
-              await mutate('set_doctor_active', { p_doctor_id: profileDoctor.id, p_expected_version: profileDoctor.version, p_active: !profileDoctor.active })
+              await setDoctorActive(profileDoctor, !profileDoctor.active)
             } catch (failure) { setActionError(failure.message) }
           } : undefined} busy={busy} onOpenCase={(event) => rememberLink(event, caseReturn, doctorHref(linkedDoctor.id))} />
       )}

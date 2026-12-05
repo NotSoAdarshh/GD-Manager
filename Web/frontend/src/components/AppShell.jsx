@@ -1,14 +1,32 @@
-import { SquareArrowRightExit } from 'lucide-react'
+import { BookOpenText, createLucideIcon, LayoutGrid, SquareArrowRightExit, UserRoundGroup } from 'lucide-react'
 
-const navigationLink = 'block rounded-[6px] p-3 no-underline hover:bg-hover aria-[current=page]:bg-selected aria-[current=page]:font-semibold narrow:flex-1 narrow:px-1 narrow:text-center'
+// Lucide 1.87.0 (ISC), https://github.com/lucide-icons/lucide/blob/1.87.0/icons/user-round-stethoscope.svg
+const UserRoundStethoscope = createLucideIcon('UserRoundStethoscope', [
+  ['path', { d: 'M12 21a2 2.5 0 0 1 4 0', key: 'bell' }],
+  ['path', { d: 'M14 13.258V18.5', key: 'tube' }],
+  ['path', { d: 'M20 21a8 8 0 0 0-16 0', key: 'shoulders' }],
+  ['path', { d: 'M8 14.08V19', key: 'earpiece' }],
+  ['circle', { cx: 12, cy: 8, r: 5, key: 'head' }],
+])
+
+const navigationLink = 'flex items-center gap-2 rounded-[6px] p-3 no-underline hover:bg-hover aria-[current=page]:bg-selected aria-[current=page]:font-semibold narrow:block narrow:flex-1 narrow:px-1 narrow:text-center'
+const sidebarIcon = 'shrink-0 narrow:hidden'
 
 function Navigation({ section, owner, className }) {
   return (
     <nav className={className} aria-label="Main navigation">
-      <a className={navigationLink} href="#dashboard" aria-current={section === 'dashboard' ? 'page' : undefined}>Dashboard</a>
-      <a className={navigationLink} href="#register" aria-current={section === 'register' ? 'page' : undefined}>Register</a>
-      <a className={navigationLink} href="#doctors" aria-current={section === 'doctors' ? 'page' : undefined}>Doctors</a>
-      {owner && <a className={navigationLink} href="#staff" aria-current={section === 'staff' ? 'page' : undefined}>Staff</a>}
+      <a className={navigationLink} href="#dashboard" aria-current={section === 'dashboard' ? 'page' : undefined}>
+        <LayoutGrid className={sidebarIcon} size={16} aria-hidden="true" />Dashboard
+      </a>
+      <a className={navigationLink} href="#register" aria-current={section === 'register' ? 'page' : undefined}>
+        <BookOpenText className={sidebarIcon} size={16} aria-hidden="true" />Register
+      </a>
+      <a className={navigationLink} href="#doctors" aria-current={section === 'doctors' ? 'page' : undefined}>
+        <UserRoundStethoscope className={sidebarIcon} size={16} aria-hidden="true" />Doctors
+      </a>
+      {owner && <a className={navigationLink} href="#staff" aria-current={section === 'staff' ? 'page' : undefined}>
+        <UserRoundGroup className={sidebarIcon} size={16} aria-hidden="true" />Staff
+      </a>}
     </nav>
   )
 }

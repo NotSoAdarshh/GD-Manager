@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
+import { ArrowLeft } from 'lucide-react'
 
 import TextField from './TextField'
 
 const blankDoctor = { name: '', clinic: '', phone: '', email: '' }
 
 export default function DoctorForm({ doctors, doctor, onSave, onCancel, backLabel }) {
+  const backToDoctors = backLabel === 'Back to Doctors'
   const [draft, setDraft] = useState(() => ({ ...blankDoctor, ...doctor }))
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
@@ -41,7 +43,10 @@ export default function DoctorForm({ doctors, doctor, onSave, onCancel, backLabe
 
   return (
     <form className="max-w-[760px] [&_:is(input,select)]:user-invalid:border-[#ffb4ac]" onSubmit={saveDoctor}>
-      <button type="button" className="mb-3 inline-flex min-h-11 items-center" onClick={onCancel}>{backLabel}</button>
+      <button type="button" className={`mb-3 inline-flex min-h-11 items-center gap-2${backToDoctors ? ' rounded-none border-0 bg-transparent p-0 font-normal' : ''}`} onClick={onCancel}>
+        {backToDoctors && <ArrowLeft className="shrink-0" size={16} aria-hidden="true" />}
+        {backLabel}
+      </button>
       <h1>{doctor ? 'Edit doctor' : 'Add doctor'}</h1>
       <div className="my-4 grid gap-4 rounded-[10px] bg-surface p-4">
         <TextField label="Doctor name" ref={nameInput} required pattern=".*\S.*" value={draft.name}

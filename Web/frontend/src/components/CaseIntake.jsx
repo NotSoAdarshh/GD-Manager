@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { ArrowLeft, Plus } from 'lucide-react'
 import CustomWorkTypeDialog from './CustomWorkTypeDialog'
 import DoctorForm from './DoctorForm'
 import TextField from './TextField'
@@ -130,13 +131,17 @@ export default function CaseIntake({ entry, original, formHref, backHref, adding
   return (
     <>
       <form className={`${isNewCase ? 'min-[1024px]:max-w-none' : ''} max-w-[760px] [&_:is(input,select)]:user-invalid:border-[#ffb4ac]`} onSubmit={submit}>
-        <a className="mb-3 inline-flex min-h-11 items-center" href={backHref}>{backHref === "#register" ? "Back to Register" : "Back to case"}</a>
+        <a className="mb-3 inline-flex min-h-11 items-center gap-2" href={backHref}>
+          {backHref === '#register' ? <><ArrowLeft className="shrink-0" size={16} aria-hidden="true" />Back to Register</> : 'Back to case'}
+        </a>
         <h1>{title}</h1>
         {original && <p>Remake of {original.number}</p>}
         <section className={`my-4 grid gap-4 rounded-[10px] bg-surface p-4 ${isNewCase && doctors.length > 0 ? 'min-[1024px]:grid-cols-2' : ''}`} aria-labelledby="intake-doctor">
           <div className="col-span-full flex flex-wrap items-center justify-between gap-3">
             <h2 id="intake-doctor">Doctor</h2>
-            {!fixedDoctor && <a className="inline-flex min-h-10 w-fit items-center rounded-[6px] border border-solid px-3 py-2 font-semibold no-underline narrow:min-h-11 border-control-border bg-surface hover:bg-hover" href={inlineHref} onClick={() => { openedDoctor.current = true }}>Add doctor</a>}
+            {!fixedDoctor && <a className="inline-flex min-h-10 w-fit items-center gap-2 rounded-[6px] border border-solid px-3 py-2 font-semibold no-underline narrow:min-h-11 border-control-border bg-surface hover:bg-hover" href={inlineHref} onClick={() => { openedDoctor.current = true }}>
+              <Plus className="shrink-0" size={16} aria-hidden="true" />Add doctor
+            </a>}
           </div>
           <label className="grid min-w-0 gap-1 font-semibold [&_:is(select,input,textarea)]:w-full [&_:is(select,input,textarea)]:min-w-0 [&_:is(select,input,textarea)]:font-normal"><span id="referring-doctor-label">Referring doctor</span>
             <select ref={doctorField} aria-labelledby="referring-doctor-label" required disabled={fixedDoctor} value={draft.doctorId} onChange={(event) => update('doctorId', event.target.value)}>

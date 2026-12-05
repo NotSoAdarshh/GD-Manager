@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { ArrowLeft, Plus } from 'lucide-react'
 import CaseList from './CaseList'
 
 export default function DoctorProfile({ doctor, entries, onOpenCase, titleRef, hidden, onToggleActive, busy }) {
@@ -10,10 +11,14 @@ export default function DoctorProfile({ doctor, entries, onOpenCase, titleRef, h
 
   return (
     <section hidden={hidden} aria-label="Doctor profile">
-      <a className="mb-3 inline-flex min-h-11 items-center" href="#doctors">Back to Doctors</a>
+      <a className="mb-3 inline-flex min-h-11 items-center gap-2" href="#doctors">
+        <ArrowLeft className="shrink-0" size={16} aria-hidden="true" />Back to Doctors
+      </a>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 ref={titleRef} tabIndex={-1}>{doctor.name}</h1>
-        {doctor.active !== false && <a className="inline-flex min-h-10 w-fit items-center rounded-[6px] border border-solid px-3 py-2 font-semibold no-underline narrow:min-h-11 border-transparent bg-action text-rail hover:bg-ink" href={`#new-case?doctor=${encodeURIComponent(doctor.id)}`}>New case</a>}
+        {doctor.active !== false && <a className="inline-flex min-h-10 w-fit items-center gap-2 rounded-[6px] border border-solid px-3 py-2 font-semibold no-underline narrow:min-h-11 border-transparent bg-action text-rail hover:bg-ink" href={`#new-case?doctor=${encodeURIComponent(doctor.id)}`}>
+          <Plus className="shrink-0" size={16} aria-hidden="true" />New case
+        </a>}
       </div>
       <p className="my-3">{doctor.clinic} {doctor.active === false && <span className="inline-block w-fit rounded-full bg-[#353535] px-2 py-0.5 text-[13px]/[18px] whitespace-nowrap text-[#d0d0d0]">Inactive</span>}</p>
       <dl className="my-6 flex flex-wrap gap-x-8 gap-y-4 rounded-[10px] bg-surface p-4 [&_dt]:text-muted [&_dd]:mx-0 [&_dd]:mt-1 [&_dd]:mb-0 [&_a]:wrap-anywhere">

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Plus } from 'lucide-react'
 import CaseList from './CaseList'
 
 const views = ['Open', 'Due today', 'Overdue', 'All cases']
@@ -33,7 +34,12 @@ export default function Register({ entries, workTypes, onOpen, onCancelCase, ini
 
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-3"><h1>Register</h1><a className="inline-flex min-h-10 w-fit items-center rounded-[6px] border border-solid px-3 py-2 font-semibold no-underline narrow:min-h-11 border-transparent bg-action text-rail hover:bg-ink" href="#new-case">New case</a></div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1>Register</h1>
+        <a className="inline-flex min-h-10 w-fit items-center gap-2 rounded-[6px] border border-solid px-3 py-2 font-semibold no-underline narrow:min-h-11 border-transparent bg-action text-rail hover:bg-ink" href="#new-case">
+          <Plus className="shrink-0" size={16} aria-hidden="true" />New case
+        </a>
+      </div>
       <div className="my-6 grid gap-4 narrow:my-4 narrow:gap-3">
         <label className="grid min-w-0 gap-1 font-semibold [&_:is(select,input,textarea)]:w-full [&_:is(select,input,textarea)]:min-w-0 [&_:is(select,input,textarea)]:font-normal w-[min(100%,480px)]">
           <span>Search cases</span>
@@ -79,7 +85,7 @@ export default function Register({ entries, workTypes, onOpen, onCancelCase, ini
       {cases.length === 0 ? (
         <div className="max-w-[760px] border-t border-solid border-divider py-6 [&_button]:mt-3">
           <h2>{view === 'Due today' && !query && !filterCount ? 'No open cases due today' : !entries.length && !query && !filterCount ? 'No cases yet' : 'No matches'}</h2>
-          {!entries.length && !query && !filterCount ? <a href="#new-case">New case</a> :
+          {!entries.length && !query && !filterCount ? <a className="inline-flex items-center gap-2" href="#new-case"><Plus className="shrink-0" size={16} aria-hidden="true" />New case</a> :
             <button type="button" onClick={() => setFilters(initialFilters)}>Clear filters</button>}
         </div>
       ) : (

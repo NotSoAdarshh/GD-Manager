@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { ArrowLeft } from 'lucide-react'
 import CancelCase from './CancelCase'
 import CaseHistory from './CaseHistory'
 import CaseStatusAction from './CaseStatusAction'
@@ -29,7 +30,10 @@ export default function CaseDetail({ entry, detailTitle, backHref, editHref, onC
   }
   return (
     <section className="max-w-[760px]">
-      <a className="mb-3 inline-flex min-h-11 items-center" href={backHref}>{backHref === '#dashboard' ? 'Back to Dashboard' : backHref === '#register' ? 'Back to Register' : 'Back to doctor profile'}</a>
+      <a className="mb-3 inline-flex min-h-11 items-center gap-2" href={backHref}>
+        {backHref === '#register' && <ArrowLeft className="shrink-0" size={16} aria-hidden="true" />}
+        {backHref === '#dashboard' ? 'Back to Dashboard' : backHref === '#register' ? 'Back to Register' : 'Back to doctor profile'}
+      </a>
       <h1 ref={detailTitle} tabIndex={-1}>{entry.number}</h1>
       <p className="my-3">{entry.doctor}<span className="text-[13px]/[18px] text-muted mt-1 block">{entry.clinic}</span></p>
       <dl className="my-6 flex flex-wrap gap-x-8 gap-y-4 rounded-[10px] bg-surface p-4 [&_dt]:text-muted [&_dd]:mx-0 [&_dd]:mt-1 [&_dd]:mb-0 [&_a]:wrap-anywhere">
